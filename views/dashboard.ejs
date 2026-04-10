@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <script src="/dmxAppConnect/dmxAppConnect.js"></script>
+  <meta name="ac:route" content="/dashboard">
+  <!-- Twitter meta-->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:site" content="@pratikborsadiya">
+  <meta property="twitter:creator" content="@pratikborsadiya">
+  <!-- Open Graph Meta-->
+  <meta property="og:type" content="website">
+  <title>Dashboard</title>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Main CSS-->
+  <!-- Font-icon css-->
+  <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous" />
+  <script src="/js/jquery-3.5.1.slim.min.js"></script>
+  <link rel="stylesheet" href="/fontawesome6/css/all.min.css" />
+  <script src="/dmxAppConnect/dmxBootstrap4Navigation/dmxBootstrap4Navigation.js" defer></script>
+  <link rel="stylesheet" href="/assets/css/main.css" />
+  <link rel="stylesheet" href="/bootstrap/5/css/bootstrap.min.css" />
+
+  <script src="/dmxAppConnect/dmxFormatter/dmxFormatter.js" defer></script>
+  <script src="/dmxAppConnect/dmxBrowser/dmxBrowser.js" defer></script>
+</head>
+
+<body class="app sidebar-mini" is="dmx-app" id="dashboard">
+  <div is="dmx-browser" id="browser1"></div>
+  <dmx-serverconnect id="sc_list_statics" url="/api/dashboard/statistic"></dmx-serverconnect>
+  <!-- Navbar-->
+  <%- await include('/partials/header', Object.assign({}, locals)) %>
+  <!-- Sidebar menu-->
+  <div class="app-sidebar__overlay" data-toggle="sidebar"></div>
+  <%- await include('/partials/sidebar_left', Object.assign({}, locals)) %>
+  <main class="app-content">
+    <div class="app-title">
+      <div>
+        <h1><i class="bi bi-speedometer"></i>&nbsp;Dashboard</h1>
+      </div>
+      <ul class="app-breadcrumb breadcrumb">
+        <li class="breadcrumb-item"></li>
+      </ul>
+    </div>
+    <div class="row">
+      <div class="col-md-6 col-lg-3" dmx-repeat:rep_cards="sc_list_statics.data.status">
+        <div class="widget-small primary coloured-icon" dmx-on:click="browser1.goto('/chamados/'+status_id)" style="cursor: pointer;"><i dmx-bind:class="icon {{status_icon}} fs-1" dmx-style:background-color="status_color"></i>
+          <div class="info">
+            <h4>{{status_name}}</h4>
+            <p><b>{{tickets_by_status_id.total}}</b></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <!-- Essential javascripts for application to work-->
+  <script src="/assets/js/main.js"></script>
+  <!-- Page specific javascripts-->
+  <!-- Google analytics script-->
+  <script type="text/javascript">
+    if(document.location.hostname == 'pratikborsadiya.in') {
+      	(function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+      	(i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+      	m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+      	})(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+      	ga('create', 'UA-72504830-1', 'auto');
+      	ga('send', 'pageview');
+      }
+  </script>
+  <script src="/bootstrap/5/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+
+<head>
+  <script src="/dmxAppConnect/dmxAppConnect.js"></script>
+  <meta charset="UTF-8">
+  <title>Untitled Document</title>
+
+  <link rel="stylesheet" href="/fontawesome5/css/all.min.css" />
+  <script src="/js/jquery-3.5.1.slim.min.js"></script>
+  <script src="/dmxAppConnect/dmxRouting/dmxRouting.js" defer></script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <link rel="stylesheet" href="/bootstrap/5/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="/assets/css/mycss.css" />
+  <script src="/dmxAppConnect/dmxFormatter/dmxFormatter.js" defer></script>
+  <link rel="stylesheet" href="/dmxAppConnect/dmxAutocomplete/dmxAutocomplete.css" />
+  <script src="/dmxAppConnect/dmxAutocomplete/dmxAutocomplete.js" defer></script>
+</head>
+
+<body is="dmx-app" id="main">
+  <dmx-serverconnect id="serverconnect1" url="/api/users/user_session"></dmx-serverconnect>
+  <main is="dmx-view" id="content">
+    <%- await include(content, locals); %>
+  </main>
+  <script src="/assets/js/bootstrap.min.js"></script>
+  <script src="/bootstrap/5/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,116 @@
+{
+  "routes": [
+    {
+      "path": "/api/notifications/redirect_notification/:notification_id/:ticket_token",
+      "exec": "/api/notifications/redirect_notification"
+    },
+    {
+      "path": "/tipos-usuarios",
+      "page": "tipos_usuarios",
+      "restrict": {
+        "provider": "auth",
+        "loginUrl": "/login"
+      }
+    },
+    {
+      "path": "/status-chamados",
+      "page": "status-chamado",
+      "restrict": {
+        "provider": "auth",
+        "loginUrl": "/login"
+      }
+    },
+    {
+      "path": "/departamentos-chamados",
+      "page": "departamentos_chamados",
+      "restrict": {
+        "provider": "auth",
+        "loginUrl": "/login"
+      }
+    },
+    {
+      "path": "/produtos",
+      "page": "produtos",
+      "restrict": {
+        "provider": "auth",
+        "loginUrl": "/login"
+      }
+    },
+    {
+      "path": "/gerenciar-chamado/:token?",
+      "page": "gerenciar_chamados",
+      "restrict": {
+        "provider": "auth",
+        "loginUrl": "/login"
+      }
+    },
+    {
+      "path": "/chamados/:status?",
+      "page": "listar_chamados",
+      "restrict": {
+        "provider": "auth",
+        "loginUrl": "/login"
+      }
+    },
+    {
+      "path": "/perfil/:token?",
+      "page": "perfil",
+      "restrict": {
+        "provider": "auth",
+        "loginUrl": "/login"
+      },
+      "layout": "main"
+    },
+    {
+      "path": "/forgot_password",
+      "page": "forgot_password",
+      "layout": "main"
+    },
+    {
+      "path": "/views/sair",
+      "exec": "/api/users/logout"
+    },
+    {
+      "path": "/login",
+      "name": "login",
+      "page": "login",
+      "layout": "main"
+    },
+    {
+      "path": "/",
+      "page": "index",
+      "layout": "main"
+    },
+    {
+      "path": "/dashboard",
+      "page": "dashboard",
+      "restrict": {
+        "provider": "auth",
+        "loginUrl": "/login"
+      },
+      "layout": "main",
+      "exec": "/api/users/user_session"
+    },
+    {
+      "path": "/listar",
+      "page": "listar",
+      "restrict": {
+        "provider": "auth",
+        "loginUrl": "/login"
+      },
+      "layout": "main",
+      "exec": "/api/users/user_session"
+    },
+    {
+      "path": "/followups/:token?",
+      "page": "details_followup",
+      "restrict": {
+        "provider": "auth",
+        "loginUrl": "/login"
+      }
+    }
+  ],
+  "layouts": {
+    "main": {}
+  }
+}

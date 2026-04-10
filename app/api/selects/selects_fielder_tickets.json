@@ -1,0 +1,183 @@
+{
+  "meta": {
+    "$_GET": [
+      {
+        "type": "text",
+        "name": "sort"
+      },
+      {
+        "type": "text",
+        "name": "dir"
+      }
+    ]
+  },
+  "exec": {
+    "steps": [
+      {
+        "name": "",
+        "module": "auth",
+        "action": "restrict",
+        "options": {
+          "provider": "auth",
+          "loginUrl": "/login"
+        }
+      },
+      {
+        "name": "status",
+        "module": "dbconnector",
+        "action": "select",
+        "options": {
+          "connection": "db",
+          "sql": {
+            "type": "SELECT",
+            "columns": [],
+            "params": [],
+            "table": {
+              "name": "status_tickets"
+            },
+            "primary": "id",
+            "joins": [],
+            "orders": [
+              {
+                "table": "status_tickets",
+                "column": "name",
+                "direction": "ASC"
+              }
+            ],
+            "query": "select * from \"status_tickets\" order by \"name\" ASC"
+          }
+        },
+        "output": true,
+        "meta": [
+          {
+            "type": "number",
+            "name": "id"
+          },
+          {
+            "type": "text",
+            "name": "name"
+          }
+        ],
+        "outputType": "array"
+      },
+      {
+        "name": "departments",
+        "module": "dbconnector",
+        "action": "select",
+        "options": {
+          "connection": "db",
+          "sql": {
+            "type": "SELECT",
+            "columns": [],
+            "params": [],
+            "table": {
+              "name": "department_tickets"
+            },
+            "primary": "id",
+            "joins": [],
+            "orders": [
+              {
+                "table": "department_tickets",
+                "column": "name",
+                "direction": "ASC"
+              }
+            ],
+            "query": "select * from \"department_tickets\" order by \"name\" ASC"
+          }
+        },
+        "output": true,
+        "meta": [
+          {
+            "type": "number",
+            "name": "id"
+          },
+          {
+            "type": "text",
+            "name": "name"
+          }
+        ],
+        "outputType": "array"
+      },
+      {
+        "name": "clients",
+        "module": "dbconnector",
+        "action": "select",
+        "options": {
+          "connection": "db",
+          "sql": {
+            "type": "SELECT",
+            "columns": [
+              {
+                "table": "users",
+                "column": "id"
+              },
+              {
+                "table": "users",
+                "column": "fullname"
+              },
+              {
+                "table": "users",
+                "column": "permission_level"
+              }
+            ],
+            "params": [],
+            "table": {
+              "name": "users"
+            },
+            "primary": "id",
+            "joins": [],
+            "wheres": {
+              "condition": "AND",
+              "rules": [
+                {
+                  "id": "users.permission_level",
+                  "field": "users.permission_level",
+                  "type": "double",
+                  "operator": "less",
+                  "value": 10,
+                  "data": {
+                    "table": "users",
+                    "column": "permission_level",
+                    "type": "number",
+                    "columnObj": {
+                      "type": "reference",
+                      "primary": false,
+                      "unique": false,
+                      "nullable": true,
+                      "references": "id",
+                      "inTable": "permissions",
+                      "referenceType": "integer",
+                      "onUpdate": "CASCADE",
+                      "onDelete": "CASCADE",
+                      "name": "permission_level"
+                    }
+                  },
+                  "operation": "<"
+                }
+              ],
+              "conditional": null,
+              "valid": true
+            },
+            "query": "select \"id\", \"fullname\", \"permission_level\" from \"users\" where \"users\".\"permission_level\" < ?"
+          }
+        },
+        "output": true,
+        "meta": [
+          {
+            "type": "number",
+            "name": "id"
+          },
+          {
+            "type": "text",
+            "name": "fullname"
+          },
+          {
+            "type": "number",
+            "name": "permission_level"
+          }
+        ],
+        "outputType": "array"
+      }
+    ]
+  }
+}

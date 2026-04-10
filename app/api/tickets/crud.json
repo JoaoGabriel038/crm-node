@@ -1,0 +1,1408 @@
+{
+  "meta": {
+    "$_POST": [
+      {
+        "type": "text",
+        "name": "tittle"
+      },
+      {
+        "type": "text",
+        "name": "description"
+      },
+      {
+        "type": "number",
+        "name": "status"
+      },
+      {
+        "type": "number",
+        "name": "product_id"
+      },
+      {
+        "type": "number",
+        "name": "responsible_id"
+      },
+      {
+        "type": "number",
+        "name": "client_id"
+      },
+      {
+        "type": "number",
+        "name": "department_id"
+      },
+      {
+        "type": "number",
+        "name": "id"
+      },
+      {
+        "type": "text",
+        "name": "token"
+      },
+      {
+        "type": "file",
+        "name": "file",
+        "sub": [
+          {
+            "type": "text",
+            "name": "name"
+          },
+          {
+            "type": "text",
+            "name": "type"
+          },
+          {
+            "type": "number",
+            "name": "size"
+          },
+          {
+            "type": "text",
+            "name": "error"
+          }
+        ],
+        "outputType": "file"
+      },
+      {
+        "type": "text",
+        "name": "send_email"
+      },
+      {
+        "type": "number",
+        "name": "user_id"
+      },
+      {
+        "type": "number",
+        "name": "ticket_id"
+      }
+    ],
+    "$_SERVER": [
+      {
+        "type": "text",
+        "name": "HTTPS_HOST"
+      }
+    ]
+  },
+  "exec": {
+    "steps": [
+      {
+        "name": "",
+        "module": "auth",
+        "action": "restrict",
+        "options": {
+          "provider": "auth",
+          "loginUrl": "/login"
+        }
+      },
+      {
+        "name": "identity",
+        "module": "auth",
+        "action": "identify",
+        "options": {
+          "provider": "auth"
+        },
+        "meta": []
+      },
+      {
+        "name": "cliente",
+        "module": "dbconnector",
+        "action": "single",
+        "options": {
+          "connection": "db",
+          "sql": {
+            "type": "SELECT",
+            "columns": [
+              {
+                "table": "users",
+                "column": "id"
+              },
+              {
+                "table": "users",
+                "column": "fullname"
+              },
+              {
+                "table": "users",
+                "column": "email"
+              },
+              {
+                "table": "users",
+                "column": "token"
+              }
+            ],
+            "params": [
+              {
+                "operator": "equal",
+                "type": "expression",
+                "name": ":P1",
+                "value": "{{$_POST.client_id}}",
+                "test": ""
+              }
+            ],
+            "table": {
+              "name": "users"
+            },
+            "primary": "id",
+            "joins": [],
+            "wheres": {
+              "condition": "AND",
+              "rules": [
+                {
+                  "id": "users.id",
+                  "field": "users.id",
+                  "type": "double",
+                  "operator": "equal",
+                  "value": "{{$_POST.client_id}}",
+                  "data": {
+                    "table": "users",
+                    "column": "id",
+                    "type": "number",
+                    "columnObj": {
+                      "type": "increments",
+                      "default": "",
+                      "primary": true,
+                      "unique": true,
+                      "nullable": false,
+                      "name": "id"
+                    }
+                  },
+                  "operation": "=",
+                  "table": "users"
+                }
+              ],
+              "conditional": null,
+              "valid": true
+            },
+            "query": "select \"id\", \"fullname\", \"email\", \"token\" from \"users\" where \"users\".\"id\" = ?",
+            "orders": []
+          }
+        },
+        "meta": [
+          {
+            "type": "number",
+            "name": "id"
+          },
+          {
+            "type": "text",
+            "name": "fullname"
+          },
+          {
+            "type": "text",
+            "name": "email"
+          },
+          {
+            "type": "text",
+            "name": "token"
+          }
+        ],
+        "outputType": "object"
+      },
+      {
+        "name": "responsavel",
+        "module": "dbconnector",
+        "action": "single",
+        "options": {
+          "connection": "db",
+          "sql": {
+            "type": "SELECT",
+            "columns": [
+              {
+                "table": "users",
+                "column": "id"
+              },
+              {
+                "table": "users",
+                "column": "fullname"
+              },
+              {
+                "table": "users",
+                "column": "email"
+              }
+            ],
+            "params": [
+              {
+                "operator": "equal",
+                "type": "expression",
+                "name": ":P1",
+                "value": "{{$_POST.responsible_id}}",
+                "test": ""
+              }
+            ],
+            "table": {
+              "name": "users"
+            },
+            "primary": "id",
+            "joins": [],
+            "wheres": {
+              "condition": "AND",
+              "rules": [
+                {
+                  "id": "users.id",
+                  "field": "users.id",
+                  "type": "double",
+                  "operator": "equal",
+                  "value": "{{$_POST.responsible_id}}",
+                  "data": {
+                    "table": "users",
+                    "column": "id",
+                    "type": "number",
+                    "columnObj": {
+                      "type": "increments",
+                      "default": "",
+                      "primary": true,
+                      "unique": true,
+                      "nullable": false,
+                      "name": "id"
+                    }
+                  },
+                  "operation": "="
+                }
+              ],
+              "conditional": null,
+              "valid": true
+            },
+            "query": "select \"id\", \"fullname\", \"email\" from \"users\" where \"users\".\"id\" = ?"
+          }
+        },
+        "meta": [
+          {
+            "type": "number",
+            "name": "id"
+          },
+          {
+            "type": "text",
+            "name": "fullname"
+          },
+          {
+            "type": "text",
+            "name": "email"
+          }
+        ],
+        "outputType": "object"
+      },
+      {
+        "name": "",
+        "module": "core",
+        "action": "condition",
+        "options": {
+          "if": "{{$_POST.file}}",
+          "then": {
+            "steps": [
+              {
+                "name": "",
+                "options": {
+                  "comment": "Upload de foto caso não tenha recebido ID pelo POST"
+                }
+              },
+              {
+                "name": "upload",
+                "module": "upload",
+                "action": "upload",
+                "options": {
+                  "fields": "{{$_POST.file}}",
+                  "path": "/public/assets/images/files",
+                  "template": "{name}{_n}{ext}",
+                  "replaceSpace": true,
+                  "replaceDiacritics": true,
+                  "asciiOnly": true
+                },
+                "meta": [
+                  {
+                    "name": "name",
+                    "type": "text"
+                  },
+                  {
+                    "name": "path",
+                    "type": "text"
+                  },
+                  {
+                    "name": "url",
+                    "type": "text"
+                  },
+                  {
+                    "name": "type",
+                    "type": "text"
+                  },
+                  {
+                    "name": "size",
+                    "type": "text"
+                  },
+                  {
+                    "name": "error",
+                    "type": "number"
+                  }
+                ],
+                "outputType": "file"
+              }
+            ]
+          }
+        },
+        "outputType": "boolean",
+        "collapsed": true
+      },
+      {
+        "name": "",
+        "module": "core",
+        "action": "condition",
+        "options": {
+          "if": "{{$_POST.id}}",
+          "then": {
+            "steps": [
+              {
+                "name": "",
+                "options": {
+                  "comment": "Update de chamado caso receba um ID existente pelo metodo POST"
+                }
+              },
+              {
+                "name": "update",
+                "module": "dbupdater",
+                "action": "update",
+                "options": {
+                  "connection": "db",
+                  "sql": {
+                    "type": "update",
+                    "values": [
+                      {
+                        "table": "tickets",
+                        "column": "updated_at",
+                        "type": "datetime",
+                        "value": "{{NOW}}"
+                      },
+                      {
+                        "table": "tickets",
+                        "column": "tittle",
+                        "type": "text",
+                        "value": "{{$_POST.tittle}}"
+                      },
+                      {
+                        "table": "tickets",
+                        "column": "description",
+                        "type": "text",
+                        "value": "{{$_POST.description}}"
+                      },
+                      {
+                        "table": "tickets",
+                        "column": "status",
+                        "type": "number",
+                        "value": "{{$_POST.status}}"
+                      },
+                      {
+                        "table": "tickets",
+                        "column": "product_id",
+                        "type": "number",
+                        "value": "{{$_POST.product_id}}"
+                      },
+                      {
+                        "table": "tickets",
+                        "column": "responsible_id",
+                        "type": "number",
+                        "value": "{{$_POST.responsible_id}}"
+                      },
+                      {
+                        "table": "tickets",
+                        "column": "client_id",
+                        "type": "number",
+                        "value": "{{$_POST.client_id}}"
+                      },
+                      {
+                        "table": "tickets",
+                        "column": "department_id",
+                        "type": "number",
+                        "value": "{{$_POST.department_id}}"
+                      }
+                    ],
+                    "table": "tickets",
+                    "wheres": {
+                      "condition": "AND",
+                      "rules": [
+                        {
+                          "id": "id",
+                          "type": "double",
+                          "operator": "equal",
+                          "value": "{{$_POST.id}}",
+                          "data": {
+                            "column": "id"
+                          },
+                          "operation": "="
+                        }
+                      ]
+                    },
+                    "returning": "id",
+                    "query": "update \"tickets\" set \"updated_at\" = ?, \"tittle\" = ?, \"description\" = ?, \"status\" = ?, \"product_id\" = ?, \"responsible_id\" = ?, \"client_id\" = ?, \"department_id\" = ? where \"id\" = ? returning \"id\"",
+                    "params": [
+                      {
+                        "name": ":P1",
+                        "type": "expression",
+                        "value": "{{NOW}}",
+                        "test": ""
+                      },
+                      {
+                        "name": ":P2",
+                        "type": "expression",
+                        "value": "{{$_POST.tittle}}",
+                        "test": ""
+                      },
+                      {
+                        "name": ":P3",
+                        "type": "expression",
+                        "value": "{{$_POST.description}}",
+                        "test": ""
+                      },
+                      {
+                        "name": ":P4",
+                        "type": "expression",
+                        "value": "{{$_POST.status}}",
+                        "test": ""
+                      },
+                      {
+                        "name": ":P5",
+                        "type": "expression",
+                        "value": "{{$_POST.product_id}}",
+                        "test": ""
+                      },
+                      {
+                        "name": ":P6",
+                        "type": "expression",
+                        "value": "{{$_POST.responsible_id}}",
+                        "test": ""
+                      },
+                      {
+                        "name": ":P7",
+                        "type": "expression",
+                        "value": "{{$_POST.client_id}}",
+                        "test": ""
+                      },
+                      {
+                        "name": ":P8",
+                        "type": "expression",
+                        "value": "{{$_POST.department_id}}",
+                        "test": ""
+                      },
+                      {
+                        "operator": "equal",
+                        "type": "expression",
+                        "name": ":P9",
+                        "value": "{{$_POST.id}}",
+                        "test": ""
+                      }
+                    ]
+                  }
+                },
+                "meta": [
+                  {
+                    "name": "affected",
+                    "type": "number"
+                  }
+                ]
+              },
+              {
+                "name": "chamado_atualizado",
+                "module": "dbconnector",
+                "action": "single",
+                "options": {
+                  "connection": "db",
+                  "sql": {
+                    "type": "SELECT",
+                    "columns": [],
+                    "params": [
+                      {
+                        "operator": "equal",
+                        "type": "expression",
+                        "name": ":P1",
+                        "value": "{{$_POST.id}}",
+                        "test": ""
+                      }
+                    ],
+                    "table": {
+                      "name": "tickets"
+                    },
+                    "primary": "id",
+                    "joins": [],
+                    "wheres": {
+                      "condition": "AND",
+                      "rules": [
+                        {
+                          "id": "tickets.id",
+                          "field": "tickets.id",
+                          "type": "double",
+                          "operator": "equal",
+                          "value": "{{$_POST.id}}",
+                          "data": {
+                            "table": "tickets",
+                            "column": "id",
+                            "type": "number",
+                            "columnObj": {
+                              "type": "increments",
+                              "default": "",
+                              "primary": true,
+                              "unique": true,
+                              "nullable": false,
+                              "name": "id"
+                            }
+                          },
+                          "operation": "="
+                        }
+                      ],
+                      "conditional": null,
+                      "valid": true
+                    },
+                    "query": "select * from \"tickets\" where \"tickets\".\"id\" = ?"
+                  }
+                },
+                "meta": [
+                  {
+                    "type": "number",
+                    "name": "id"
+                  },
+                  {
+                    "type": "datetime",
+                    "name": "created_at"
+                  },
+                  {
+                    "type": "datetime",
+                    "name": "updated_at"
+                  },
+                  {
+                    "type": "text",
+                    "name": "tittle"
+                  },
+                  {
+                    "type": "text",
+                    "name": "description"
+                  },
+                  {
+                    "type": "number",
+                    "name": "send_email"
+                  },
+                  {
+                    "type": "number",
+                    "name": "status"
+                  },
+                  {
+                    "type": "number",
+                    "name": "product_id"
+                  },
+                  {
+                    "type": "number",
+                    "name": "responsible_id"
+                  },
+                  {
+                    "type": "number",
+                    "name": "client_id"
+                  },
+                  {
+                    "type": "number",
+                    "name": "department_id"
+                  },
+                  {
+                    "type": "text",
+                    "name": "token"
+                  }
+                ],
+                "outputType": "object"
+              },
+              {
+                "name": "",
+                "module": "core",
+                "action": "condition",
+                "options": {
+                  "if": "{{$_POST.send_email}}",
+                  "then": {
+                    "steps": [
+                      {
+                        "name": "",
+                        "options": {
+                          "comment": "Envio de e-mail"
+                        }
+                      },
+                      {
+                        "name": "",
+                        "module": "mail",
+                        "action": "send",
+                        "options": {
+                          "instance": "mail",
+                          "subject": "{{'O chamado '+chamado_atualizado.tittle+' recebeu uma nova interação'}}",
+                          "fromName": "Suporte",
+                          "fromEmail": "suporte@joao.com.br",
+                          "toName": "{{cliente.fullname}}",
+                          "toEmail": "{{cliente.email}}",
+                          "contentType": "html",
+                          "body": "<p>Olá,&nbsp;{{cliente.fullname}} Você recebeu uma nova interação no seu chamado</p><p>Data:&nbsp;{{chamado_atualizado.updated_at.formatDate('dd/MM/yyyy - hh:mm', false)}}</p><p>Cliente:&nbsp;{{cliente.fullname}}</p><p>Titulo:&nbsp;{{chamado_atualizado.tittle}}</p><p><br></p><p><a href=\"https://{{$_SERVER.HTTPS_HOST}}\">Clique aqui</a></p>"
+                        },
+                        "collapsed": true
+                      }
+                    ]
+                  }
+                },
+                "outputType": "boolean",
+                "collapsed": true
+              },
+              {
+                "name": "",
+                "module": "core",
+                "action": "condition",
+                "options": {
+                  "if": "{{upload.path}}",
+                  "then": {
+                    "steps": [
+                      {
+                        "name": "",
+                        "options": {
+                          "comment": "Uptade de foto"
+                        }
+                      },
+                      {
+                        "name": "insert1",
+                        "module": "dbupdater",
+                        "action": "insert",
+                        "options": {
+                          "connection": "db",
+                          "sql": {
+                            "type": "insert",
+                            "values": [
+                              {
+                                "table": "files",
+                                "column": "file_name",
+                                "type": "text",
+                                "value": "{{upload.name}}"
+                              },
+                              {
+                                "table": "files",
+                                "column": "file_url",
+                                "type": "text",
+                                "value": "{{upload.url}}"
+                              },
+                              {
+                                "table": "files",
+                                "column": "file_type",
+                                "type": "text",
+                                "value": "{{upload.type}}"
+                              },
+                              {
+                                "table": "files",
+                                "column": "created_at",
+                                "type": "datetime",
+                                "value": "{{NOW}}"
+                              },
+                              {
+                                "table": "files",
+                                "column": "ticket_id",
+                                "type": "number",
+                                "value": "{{$_POST.id}}"
+                              },
+                              {
+                                "table": "files",
+                                "column": "author_id",
+                                "type": "number",
+                                "value": "{{identity}}"
+                              }
+                            ],
+                            "table": "files",
+                            "returning": "id",
+                            "query": "insert into \"files\" (\"author_id\", \"created_at\", \"file_name\", \"file_type\", \"file_url\", \"ticket_id\") values (?, ?, ?, ?, ?, ?) returning \"id\"",
+                            "params": [
+                              {
+                                "name": ":P1",
+                                "type": "expression",
+                                "value": "{{upload.name}}",
+                                "test": ""
+                              },
+                              {
+                                "name": ":P2",
+                                "type": "expression",
+                                "value": "{{upload.url}}",
+                                "test": ""
+                              },
+                              {
+                                "name": ":P3",
+                                "type": "expression",
+                                "value": "{{upload.type}}",
+                                "test": ""
+                              },
+                              {
+                                "name": ":P4",
+                                "type": "expression",
+                                "value": "{{NOW}}",
+                                "test": ""
+                              },
+                              {
+                                "name": ":P5",
+                                "type": "expression",
+                                "value": "{{$_POST.id}}",
+                                "test": ""
+                              },
+                              {
+                                "name": ":P6",
+                                "type": "expression",
+                                "value": "{{identity}}",
+                                "test": ""
+                              }
+                            ]
+                          }
+                        },
+                        "meta": [
+                          {
+                            "name": "identity",
+                            "type": "text"
+                          },
+                          {
+                            "name": "affected",
+                            "type": "number"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "outputType": "boolean",
+                "collapsed": true
+              },
+              {
+                "name": "",
+                "options": {
+                  "comment": "Caso não existe ID, ele vai para else que fará a inserção no banco de dados"
+                }
+              }
+            ]
+          },
+          "else": {
+            "steps": [
+              {
+                "name": "",
+                "options": {
+                  "comment": "Criação de chamados, caso não receba um ID pelo metodo POST"
+                }
+              },
+              {
+                "name": "insert",
+                "module": "dbupdater",
+                "action": "insert",
+                "options": {
+                  "connection": "db",
+                  "sql": {
+                    "type": "insert",
+                    "values": [
+                      {
+                        "table": "tickets",
+                        "column": "created_at",
+                        "type": "datetime",
+                        "value": "{{NOW}}"
+                      },
+                      {
+                        "table": "tickets",
+                        "column": "tittle",
+                        "type": "text",
+                        "value": "{{$_POST.tittle}}"
+                      },
+                      {
+                        "table": "tickets",
+                        "column": "description",
+                        "type": "text",
+                        "value": "{{$_POST.description}}"
+                      },
+                      {
+                        "table": "tickets",
+                        "column": "status",
+                        "type": "number",
+                        "value": "{{$_POST.status}}"
+                      },
+                      {
+                        "table": "tickets",
+                        "column": "product_id",
+                        "type": "number",
+                        "value": "{{$_POST.product_id}}"
+                      },
+                      {
+                        "table": "tickets",
+                        "column": "responsible_id",
+                        "type": "number",
+                        "value": "{{$_POST.responsible_id}}"
+                      },
+                      {
+                        "table": "tickets",
+                        "column": "client_id",
+                        "type": "number",
+                        "value": "{{$_POST.client_id}}"
+                      },
+                      {
+                        "table": "tickets",
+                        "column": "department_id",
+                        "type": "number",
+                        "value": "{{$_POST.department_id}}"
+                      },
+                      {
+                        "table": "tickets",
+                        "column": "token",
+                        "type": "text",
+                        "value": "{{TIMESTAMP.md5()}}"
+                      }
+                    ],
+                    "table": "tickets",
+                    "returning": "id",
+                    "query": "insert into \"tickets\" (\"client_id\", \"created_at\", \"department_id\", \"description\", \"product_id\", \"responsible_id\", \"status\", \"tittle\", \"token\") values (?, ?, ?, ?, ?, ?, ?, ?, ?) returning \"id\"",
+                    "params": [
+                      {
+                        "name": ":P1",
+                        "type": "expression",
+                        "value": "{{NOW}}",
+                        "test": ""
+                      },
+                      {
+                        "name": ":P2",
+                        "type": "expression",
+                        "value": "{{$_POST.tittle}}",
+                        "test": ""
+                      },
+                      {
+                        "name": ":P3",
+                        "type": "expression",
+                        "value": "{{$_POST.description}}",
+                        "test": ""
+                      },
+                      {
+                        "name": ":P4",
+                        "type": "expression",
+                        "value": "{{$_POST.status}}",
+                        "test": ""
+                      },
+                      {
+                        "name": ":P5",
+                        "type": "expression",
+                        "value": "{{$_POST.product_id}}",
+                        "test": ""
+                      },
+                      {
+                        "name": ":P6",
+                        "type": "expression",
+                        "value": "{{$_POST.responsible_id}}",
+                        "test": ""
+                      },
+                      {
+                        "name": ":P7",
+                        "type": "expression",
+                        "value": "{{$_POST.client_id}}",
+                        "test": ""
+                      },
+                      {
+                        "name": ":P8",
+                        "type": "expression",
+                        "value": "{{$_POST.department_id}}",
+                        "test": ""
+                      },
+                      {
+                        "name": ":P9",
+                        "type": "expression",
+                        "value": "{{TIMESTAMP.md5()}}",
+                        "test": ""
+                      }
+                    ]
+                  }
+                },
+                "meta": [
+                  {
+                    "name": "identity",
+                    "type": "text"
+                  },
+                  {
+                    "name": "affected",
+                    "type": "number"
+                  }
+                ]
+              },
+              {
+                "name": "chamado",
+                "module": "dbconnector",
+                "action": "single",
+                "options": {
+                  "connection": "db",
+                  "sql": {
+                    "type": "SELECT",
+                    "columns": [],
+                    "params": [
+                      {
+                        "operator": "equal",
+                        "type": "expression",
+                        "name": ":P1",
+                        "value": "{{insert.identity}}",
+                        "test": ""
+                      }
+                    ],
+                    "table": {
+                      "name": "tickets"
+                    },
+                    "primary": "id",
+                    "joins": [],
+                    "wheres": {
+                      "condition": "AND",
+                      "rules": [
+                        {
+                          "id": "tickets.id",
+                          "field": "tickets.id",
+                          "type": "double",
+                          "operator": "equal",
+                          "value": "{{insert.identity}}",
+                          "data": {
+                            "table": "tickets",
+                            "column": "id",
+                            "type": "number",
+                            "columnObj": {
+                              "type": "increments",
+                              "default": "",
+                              "primary": true,
+                              "unique": true,
+                              "nullable": false,
+                              "name": "id"
+                            }
+                          },
+                          "operation": "="
+                        }
+                      ],
+                      "conditional": null,
+                      "valid": true
+                    },
+                    "query": "select * from \"tickets\" where \"tickets\".\"id\" = ?"
+                  }
+                },
+                "meta": [
+                  {
+                    "type": "number",
+                    "name": "id"
+                  },
+                  {
+                    "type": "datetime",
+                    "name": "created_at"
+                  },
+                  {
+                    "type": "datetime",
+                    "name": "updated_at"
+                  },
+                  {
+                    "type": "text",
+                    "name": "tittle"
+                  },
+                  {
+                    "type": "text",
+                    "name": "description"
+                  },
+                  {
+                    "type": "number",
+                    "name": "send_email"
+                  },
+                  {
+                    "type": "number",
+                    "name": "status"
+                  },
+                  {
+                    "type": "number",
+                    "name": "product_id"
+                  },
+                  {
+                    "type": "number",
+                    "name": "responsible_id"
+                  },
+                  {
+                    "type": "number",
+                    "name": "client_id"
+                  },
+                  {
+                    "type": "number",
+                    "name": "department_id"
+                  },
+                  {
+                    "type": "text",
+                    "name": "token"
+                  }
+                ],
+                "outputType": "object"
+              },
+              {
+                "name": "",
+                "options": {
+                  "comment": "Disparo de e-mail para novo chamado"
+                }
+              },
+              {
+                "name": "",
+                "module": "core",
+                "action": "condition",
+                "options": {
+                  "if": "{{$_POST.send_email}}",
+                  "then": {
+                    "steps": {
+                      "name": "",
+                      "module": "mail",
+                      "action": "send",
+                      "options": {
+                        "instance": "mail",
+                        "subject": "{{'Você tem um novo chamado '+chamado.tittle}}",
+                        "fromName": "Suporte",
+                        "fromEmail": "suporte@joao.com.br",
+                        "toName": "{{responsavel.fullname}}",
+                        "toEmail": "{{responsavel.email}}",
+                        "contentType": "html",
+                        "body": "<p>Olá,&nbsp;{{responsavel.fullname}} Você recebeu um novo chamado</p><p><br></p><p>Data:&nbsp;{{chamado.created_at.formatDate('dd/MM/yyyy - hh:mm', false)}}</p><p>Cliente:&nbsp;{{cliente.fullname}}</p><p>Titulo:&nbsp;{{chamado.tittle}}</p><p><br></p><p><a href=\"https://{{$_SERVER.HTTPS_HOST}}\">Clique aqui</a></p>"
+                      }
+                    }
+                  }
+                },
+                "outputType": "boolean",
+                "collapsed": true
+              },
+              {
+                "name": "",
+                "options": {
+                  "comment": "Upload de fotos"
+                },
+                "collapsed": true
+              },
+              {
+                "name": "",
+                "module": "core",
+                "action": "condition",
+                "options": {
+                  "if": "{{upload.path}}",
+                  "then": {
+                    "steps": {
+                      "name": "insert1",
+                      "module": "dbupdater",
+                      "action": "insert",
+                      "options": {
+                        "connection": "db",
+                        "sql": {
+                          "type": "insert",
+                          "values": [
+                            {
+                              "table": "files",
+                              "column": "file_name",
+                              "type": "text",
+                              "value": "{{upload.name}}"
+                            },
+                            {
+                              "table": "files",
+                              "column": "file_url",
+                              "type": "text",
+                              "value": "{{upload.url}}"
+                            },
+                            {
+                              "table": "files",
+                              "column": "file_type",
+                              "type": "text",
+                              "value": "{{upload.type}}"
+                            },
+                            {
+                              "table": "files",
+                              "column": "created_at",
+                              "type": "datetime",
+                              "value": "{{NOW}}"
+                            },
+                            {
+                              "table": "files",
+                              "column": "ticket_id",
+                              "type": "number",
+                              "value": "{{insert.identity}}"
+                            },
+                            {
+                              "table": "files",
+                              "column": "author_id",
+                              "type": "number",
+                              "value": "{{identity}}"
+                            }
+                          ],
+                          "table": "files",
+                          "returning": "id",
+                          "query": "insert into \"files\" (\"author_id\", \"created_at\", \"file_name\", \"file_type\", \"file_url\", \"ticket_id\") values (?, ?, ?, ?, ?, ?) returning \"id\"",
+                          "params": [
+                            {
+                              "name": ":P1",
+                              "type": "expression",
+                              "value": "{{upload.name}}",
+                              "test": ""
+                            },
+                            {
+                              "name": ":P2",
+                              "type": "expression",
+                              "value": "{{upload.url}}",
+                              "test": ""
+                            },
+                            {
+                              "name": ":P3",
+                              "type": "expression",
+                              "value": "{{upload.type}}",
+                              "test": ""
+                            },
+                            {
+                              "name": ":P4",
+                              "type": "expression",
+                              "value": "{{NOW}}",
+                              "test": ""
+                            },
+                            {
+                              "name": ":P5",
+                              "type": "expression",
+                              "value": "{{insert.identity}}",
+                              "test": ""
+                            },
+                            {
+                              "name": ":P6",
+                              "type": "expression",
+                              "value": "{{identity}}",
+                              "test": ""
+                            }
+                          ]
+                        }
+                      },
+                      "meta": [
+                        {
+                          "name": "identity",
+                          "type": "text"
+                        },
+                        {
+                          "name": "affected",
+                          "type": "number"
+                        }
+                      ],
+                      "collapsed": true
+                    }
+                  }
+                },
+                "outputType": "boolean",
+                "collapsed": true
+              },
+              {
+                "name": "",
+                "options": {
+                  "comment": "Criação de Notificações"
+                }
+              },
+              {
+                "name": "",
+                "module": "core",
+                "action": "condition",
+                "options": {
+                  "if": "{{identity==chamado.client_id}}",
+                  "then": {
+                    "steps": {
+                      "name": "insert_notification_to_reponsavel",
+                      "module": "dbupdater",
+                      "action": "insert",
+                      "options": {
+                        "connection": "db",
+                        "sql": {
+                          "type": "insert",
+                          "values": [
+                            {
+                              "table": "notifications",
+                              "column": "created_at",
+                              "type": "datetime",
+                              "value": "{{NOW}}"
+                            },
+                            {
+                              "table": "notifications",
+                              "column": "title",
+                              "type": "text",
+                              "value": "{{'Novo chamado criado nº '+chamado.id}}"
+                            },
+                            {
+                              "table": "notifications",
+                              "column": "icon",
+                              "type": "text",
+                              "value": "fa fa-envelope"
+                            },
+                            {
+                              "table": "notifications",
+                              "column": "url",
+                              "type": "text",
+                              "value": "{{'https://'+$_SERVER.HTTPS_HOST+'/followups'+chamado.token}}"
+                            },
+                            {
+                              "table": "notifications",
+                              "column": "status",
+                              "type": "text",
+                              "value": "{{$_POST.status}}"
+                            },
+                            {
+                              "table": "notifications",
+                              "column": "user_id",
+                              "type": "number",
+                              "value": "{{chamado.responsible_id}}"
+                            },
+                            {
+                              "table": "notifications",
+                              "column": "ticket_id",
+                              "type": "number",
+                              "value": "{{chamado.id}}"
+                            }
+                          ],
+                          "table": "notifications",
+                          "returning": "id",
+                          "query": "insert into \"notifications\" (\"created_at\", \"icon\", \"status\", \"ticket_id\", \"title\", \"url\", \"user_id\") values (?, ?, ?, ?, ?, ?, ?) returning \"id\"",
+                          "params": [
+                            {
+                              "name": ":P1",
+                              "type": "expression",
+                              "value": "{{NOW}}",
+                              "test": ""
+                            },
+                            {
+                              "name": ":P2",
+                              "type": "expression",
+                              "value": "{{'Novo chamado criado nº '+chamado.id}}",
+                              "test": ""
+                            },
+                            {
+                              "name": ":P3",
+                              "type": "expression",
+                              "value": "{{'https://'+$_SERVER.HTTPS_HOST+'/followups'+chamado.token}}",
+                              "test": ""
+                            },
+                            {
+                              "name": ":P4",
+                              "type": "expression",
+                              "value": "{{$_POST.status}}",
+                              "test": ""
+                            },
+                            {
+                              "name": ":P5",
+                              "type": "expression",
+                              "value": "{{chamado.responsible_id}}",
+                              "test": ""
+                            },
+                            {
+                              "name": ":P6",
+                              "type": "expression",
+                              "value": "{{chamado.id}}",
+                              "test": ""
+                            }
+                          ]
+                        }
+                      },
+                      "meta": [
+                        {
+                          "name": "identity",
+                          "type": "text"
+                        },
+                        {
+                          "name": "affected",
+                          "type": "number"
+                        }
+                      ]
+                    }
+                  },
+                  "else": {
+                    "steps": {
+                      "name": "insert_notification_to_cliente",
+                      "module": "dbupdater",
+                      "action": "insert",
+                      "options": {
+                        "connection": "db",
+                        "sql": {
+                          "type": "insert",
+                          "values": [
+                            {
+                              "table": "notifications",
+                              "column": "created_at",
+                              "type": "datetime",
+                              "value": "{{NOW}}"
+                            },
+                            {
+                              "table": "notifications",
+                              "column": "title",
+                              "type": "text",
+                              "value": "{{'Novo chamado criado nº '+chamado.id}}"
+                            },
+                            {
+                              "table": "notifications",
+                              "column": "icon",
+                              "type": "text",
+                              "value": "fa fa-envelope"
+                            },
+                            {
+                              "table": "notifications",
+                              "column": "url",
+                              "type": "text",
+                              "value": "{{'https://'+$_SERVER.HTTPS_HOST+'/followups'+chamado.token}}"
+                            },
+                            {
+                              "table": "notifications",
+                              "column": "status",
+                              "type": "text",
+                              "value": "{{$_POST.status}}"
+                            },
+                            {
+                              "table": "notifications",
+                              "column": "user_id",
+                              "type": "number",
+                              "value": "{{chamado.client_id}}"
+                            },
+                            {
+                              "table": "notifications",
+                              "column": "ticket_id",
+                              "type": "number",
+                              "value": "{{chamado.id}}"
+                            }
+                          ],
+                          "table": "notifications",
+                          "returning": "id",
+                          "query": "insert into \"notifications\" (\"created_at\", \"icon\", \"status\", \"ticket_id\", \"title\", \"url\", \"user_id\") values (?, ?, ?, ?, ?, ?, ?) returning \"id\"",
+                          "params": [
+                            {
+                              "name": ":P1",
+                              "type": "expression",
+                              "value": "{{NOW}}",
+                              "test": ""
+                            },
+                            {
+                              "name": ":P2",
+                              "type": "expression",
+                              "value": "{{'Novo chamado criado nº '+chamado.id}}",
+                              "test": ""
+                            },
+                            {
+                              "name": ":P3",
+                              "type": "expression",
+                              "value": "{{'https://'+$_SERVER.HTTPS_HOST+'/followups'+chamado.token}}",
+                              "test": ""
+                            },
+                            {
+                              "name": ":P4",
+                              "type": "expression",
+                              "value": "{{$_POST.status}}",
+                              "test": ""
+                            },
+                            {
+                              "name": ":P5",
+                              "type": "expression",
+                              "value": "{{chamado.client_id}}",
+                              "test": ""
+                            },
+                            {
+                              "name": ":P6",
+                              "type": "expression",
+                              "value": "{{chamado.id}}",
+                              "test": ""
+                            }
+                          ]
+                        }
+                      },
+                      "meta": [
+                        {
+                          "name": "identity",
+                          "type": "text"
+                        },
+                        {
+                          "name": "affected",
+                          "type": "number"
+                        }
+                      ],
+                      "collapsed": true
+                    }
+                  }
+                },
+                "outputType": "boolean"
+              }
+            ]
+          }
+        },
+        "outputType": "boolean",
+        "collapsed": true
+      }
+    ]
+  }
+}

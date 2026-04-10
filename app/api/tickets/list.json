@@ -1,0 +1,968 @@
+{
+  "meta": {
+    "$_GET": [
+      {
+        "type": "text",
+        "name": "status"
+      },
+      {
+        "type": "text",
+        "name": "title"
+      },
+      {
+        "type": "text",
+        "name": "department"
+      },
+      {
+        "type": "text",
+        "name": "responsible"
+      },
+      {
+        "type": "text",
+        "name": "client_id"
+      },
+      {
+        "type": "text",
+        "name": "offset"
+      },
+      {
+        "type": "text",
+        "name": "limit"
+      },
+      {
+        "type": "text",
+        "name": "sort"
+      },
+      {
+        "type": "text",
+        "name": "dir"
+      }
+    ]
+  },
+  "exec": {
+    "steps": [
+      {
+        "name": "",
+        "module": "auth",
+        "action": "restrict",
+        "options": {
+          "provider": "auth",
+          "loginUrl": "/login"
+        }
+      },
+      {
+        "name": "identity",
+        "module": "auth",
+        "action": "identify",
+        "options": {
+          "provider": "auth"
+        },
+        "output": true,
+        "meta": []
+      },
+      {
+        "name": "loged_user",
+        "module": "dbconnector",
+        "action": "single",
+        "options": {
+          "connection": "db",
+          "sql": {
+            "type": "SELECT",
+            "columns": [
+              {
+                "table": "users",
+                "column": "permission_level"
+              }
+            ],
+            "params": [
+              {
+                "operator": "equal",
+                "type": "expression",
+                "name": ":P1",
+                "value": "{{identity}}",
+                "test": ""
+              }
+            ],
+            "distinct": false,
+            "table": {
+              "name": "users"
+            },
+            "primary": "id",
+            "joins": [],
+            "wheres": {
+              "condition": "AND",
+              "rules": [
+                {
+                  "id": "users.id",
+                  "field": "users.id",
+                  "type": "double",
+                  "operator": "equal",
+                  "value": "{{identity}}",
+                  "data": {
+                    "table": "users",
+                    "column": "id",
+                    "type": "number",
+                    "columnObj": {
+                      "type": "increments",
+                      "default": "",
+                      "primary": true,
+                      "unique": true,
+                      "nullable": false,
+                      "name": "id"
+                    }
+                  },
+                  "operation": "="
+                }
+              ],
+              "conditional": null,
+              "valid": true
+            },
+            "query": "select \"permission_level\" from \"users\" where \"users\".\"id\" = ?"
+          }
+        },
+        "output": true,
+        "meta": [
+          {
+            "type": "number",
+            "name": "permission_level"
+          }
+        ],
+        "outputType": "object"
+      },
+      {
+        "name": "",
+        "module": "core",
+        "action": "condition",
+        "options": {
+          "if": "{{loged_user.permission_level>=11}}",
+          "then": {
+            "steps": {
+              "name": "query",
+              "module": "dbconnector",
+              "action": "paged",
+              "options": {
+                "connection": "db",
+                "sql": {
+                  "type": "SELECT",
+                  "columns": [
+                    {
+                      "table": "tickets",
+                      "column": "*"
+                    },
+                    {
+                      "table": "status_tickets",
+                      "column": "name",
+                      "alias": "status_nome"
+                    },
+                    {
+                      "table": "department_tickets",
+                      "column": "name",
+                      "alias": "departamento_nome"
+                    },
+                    {
+                      "table": "cliente",
+                      "column": "fullname",
+                      "alias": "cliente_nome"
+                    },
+                    {
+                      "table": "responsavel",
+                      "column": "fullname",
+                      "alias": "responsavel_nome"
+                    }
+                  ],
+                  "params": [
+                    {
+                      "operator": "equal",
+                      "type": "expression",
+                      "name": ":P1",
+                      "value": "{{$_GET.status}}",
+                      "test": ""
+                    },
+                    {
+                      "operator": "equal",
+                      "type": "expression",
+                      "name": ":P2",
+                      "value": "{{$_GET.client_id}}",
+                      "test": ""
+                    },
+                    {
+                      "operator": "contains",
+                      "type": "expression",
+                      "name": ":P3",
+                      "value": "{{$_GET.title}}",
+                      "test": ""
+                    },
+                    {
+                      "operator": "equal",
+                      "type": "expression",
+                      "name": ":P4",
+                      "value": "{{$_GET.department}}",
+                      "test": ""
+                    }
+                  ],
+                  "table": {
+                    "name": "tickets"
+                  },
+                  "primary": "id",
+                  "joins": [
+                    {
+                      "table": "department_tickets",
+                      "column": "*",
+                      "type": "LEFT",
+                      "clauses": {
+                        "condition": "AND",
+                        "rules": [
+                          {
+                            "table": "department_tickets",
+                            "column": "id",
+                            "operator": "equal",
+                            "operation": "=",
+                            "value": {
+                              "table": "tickets",
+                              "column": "department_id",
+                              "type": "number"
+                            }
+                          }
+                        ]
+                      },
+                      "primary": "id"
+                    },
+                    {
+                      "table": "users",
+                      "column": "*",
+                      "alias": "cliente",
+                      "type": "LEFT",
+                      "clauses": {
+                        "condition": "AND",
+                        "rules": [
+                          {
+                            "table": "cliente",
+                            "column": "id",
+                            "operator": "equal",
+                            "operation": "=",
+                            "value": {
+                              "table": "tickets",
+                              "column": "client_id",
+                              "type": "number"
+                            }
+                          }
+                        ]
+                      },
+                      "primary": "id"
+                    },
+                    {
+                      "table": "users",
+                      "column": "*",
+                      "alias": "responsavel",
+                      "type": "LEFT",
+                      "clauses": {
+                        "condition": "AND",
+                        "rules": [
+                          {
+                            "table": "responsavel",
+                            "column": "id",
+                            "operator": "equal",
+                            "operation": "=",
+                            "value": {
+                              "table": "tickets",
+                              "column": "responsible_id",
+                              "type": "number"
+                            }
+                          }
+                        ]
+                      },
+                      "primary": "id"
+                    },
+                    {
+                      "table": "status_tickets",
+                      "column": "*",
+                      "type": "LEFT",
+                      "clauses": {
+                        "condition": "AND",
+                        "rules": [
+                          {
+                            "table": "status_tickets",
+                            "column": "id",
+                            "operator": "equal",
+                            "operation": "=",
+                            "value": {
+                              "table": "tickets",
+                              "column": "status",
+                              "type": "number"
+                            }
+                          }
+                        ]
+                      },
+                      "primary": "id"
+                    }
+                  ],
+                  "orders": [],
+                  "wheres": {
+                    "condition": "AND",
+                    "rules": [
+                      {
+                        "condition": "AND",
+                        "rules": [
+                          {
+                            "id": "tickets.status",
+                            "field": "tickets.status",
+                            "type": "double",
+                            "operator": "equal",
+                            "value": "{{$_GET.status}}",
+                            "data": {
+                              "table": "tickets",
+                              "column": "status",
+                              "type": "number",
+                              "columnObj": {
+                                "type": "integer",
+                                "primary": false,
+                                "unique": false,
+                                "nullable": true,
+                                "name": "status"
+                              }
+                            },
+                            "operation": "=",
+                            "table": "tickets"
+                          }
+                        ],
+                        "conditional": "{{$_GET.status}}",
+                        "table": "tickets",
+                        "id": "tickets.undefined"
+                      },
+                      {
+                        "condition": "AND",
+                        "rules": [
+                          {
+                            "id": "tickets.client_id",
+                            "field": "tickets.client_id",
+                            "type": "double",
+                            "operator": "equal",
+                            "value": "{{$_GET.client_id}}",
+                            "data": {
+                              "table": "tickets",
+                              "column": "client_id",
+                              "type": "number",
+                              "columnObj": {
+                                "type": "reference",
+                                "primary": false,
+                                "unique": false,
+                                "nullable": true,
+                                "references": "id",
+                                "inTable": "users",
+                                "referenceType": "integer",
+                                "onUpdate": "CASCADE",
+                                "onDelete": "CASCADE",
+                                "name": "client_id"
+                              }
+                            },
+                            "operation": "=",
+                            "table": "tickets"
+                          }
+                        ],
+                        "conditional": "{{$_GET.client_id}}",
+                        "table": "tickets",
+                        "id": "tickets.undefined"
+                      },
+                      {
+                        "condition": "AND",
+                        "rules": [
+                          {
+                            "id": "tickets.tittle",
+                            "field": "tickets.tittle",
+                            "type": "string",
+                            "operator": "contains",
+                            "value": "{{$_GET.title}}",
+                            "data": {
+                              "table": "tickets",
+                              "column": "tittle",
+                              "type": "text",
+                              "columnObj": {
+                                "type": "string",
+                                "maxLength": 255,
+                                "primary": false,
+                                "unique": false,
+                                "nullable": true,
+                                "name": "tittle"
+                              }
+                            },
+                            "operation": "LIKE",
+                            "table": "tickets"
+                          }
+                        ],
+                        "conditional": "{{$_GET.title}}",
+                        "table": "tickets",
+                        "id": "tickets.undefined"
+                      },
+                      {
+                        "condition": "AND",
+                        "rules": [
+                          {
+                            "id": "tickets.department_id",
+                            "field": "tickets.department_id",
+                            "type": "double",
+                            "operator": "equal",
+                            "value": "{{$_GET.department}}",
+                            "data": {
+                              "table": "tickets",
+                              "column": "department_id",
+                              "type": "number",
+                              "columnObj": {
+                                "type": "reference",
+                                "primary": false,
+                                "unique": false,
+                                "nullable": true,
+                                "references": "id",
+                                "inTable": "department_tickets",
+                                "referenceType": "integer",
+                                "onUpdate": "CASCADE",
+                                "onDelete": "CASCADE",
+                                "name": "department_id"
+                              }
+                            },
+                            "operation": "=",
+                            "table": "tickets"
+                          }
+                        ],
+                        "conditional": "{{$_GET.department}}",
+                        "table": "tickets",
+                        "id": "tickets.undefined"
+                      }
+                    ],
+                    "conditional": null,
+                    "valid": true
+                  },
+                  "query": "select \"tickets\".*, \"status_tickets\".\"name\" as \"status_nome\", \"department_tickets\".\"name\" as \"departamento_nome\", \"cliente\".\"fullname\" as \"cliente_nome\", \"responsavel\".\"fullname\" as \"responsavel_nome\" from \"tickets\" left join \"department_tickets\" on \"department_tickets\".\"id\" = \"tickets\".\"department_id\" left join \"users\" as \"cliente\" on \"cliente\".\"id\" = \"tickets\".\"client_id\" left join \"users\" as \"responsavel\" on \"responsavel\".\"id\" = \"tickets\".\"responsible_id\" left join \"status_tickets\" on \"status_tickets\".\"id\" = \"tickets\".\"status\" where (\"tickets\".\"status\" = ?) and (\"tickets\".\"client_id\" = ?) and (\"tickets\".\"tittle\" like ?) and (\"tickets\".\"department_id\" = ?)"
+                }
+              },
+              "output": true,
+              "meta": [
+                {
+                  "name": "offset",
+                  "type": "number"
+                },
+                {
+                  "name": "limit",
+                  "type": "number"
+                },
+                {
+                  "name": "total",
+                  "type": "number"
+                },
+                {
+                  "name": "page",
+                  "type": "object",
+                  "sub": [
+                    {
+                      "name": "offset",
+                      "type": "object",
+                      "sub": [
+                        {
+                          "name": "first",
+                          "type": "number"
+                        },
+                        {
+                          "name": "prev",
+                          "type": "number"
+                        },
+                        {
+                          "name": "next",
+                          "type": "number"
+                        },
+                        {
+                          "name": "last",
+                          "type": "number"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "current",
+                      "type": "number"
+                    },
+                    {
+                      "name": "total",
+                      "type": "number"
+                    }
+                  ]
+                },
+                {
+                  "name": "data",
+                  "type": "array",
+                  "sub": [
+                    {
+                      "type": "number",
+                      "name": "id"
+                    },
+                    {
+                      "type": "datetime",
+                      "name": "created_at"
+                    },
+                    {
+                      "type": "datetime",
+                      "name": "updated_at"
+                    },
+                    {
+                      "type": "text",
+                      "name": "tittle"
+                    },
+                    {
+                      "type": "text",
+                      "name": "description"
+                    },
+                    {
+                      "type": "number",
+                      "name": "send_email"
+                    },
+                    {
+                      "type": "number",
+                      "name": "status"
+                    },
+                    {
+                      "type": "number",
+                      "name": "product_id"
+                    },
+                    {
+                      "type": "number",
+                      "name": "responsible_id"
+                    },
+                    {
+                      "type": "number",
+                      "name": "client_id"
+                    },
+                    {
+                      "type": "number",
+                      "name": "department_id"
+                    },
+                    {
+                      "type": "text",
+                      "name": "token"
+                    },
+                    {
+                      "type": "text",
+                      "name": "status_nome"
+                    },
+                    {
+                      "type": "text",
+                      "name": "departamento_nome"
+                    },
+                    {
+                      "type": "text",
+                      "name": "cliente_nome"
+                    },
+                    {
+                      "type": "text",
+                      "name": "responsavel_nome"
+                    }
+                  ]
+                }
+              ],
+              "outputType": "object"
+            }
+          },
+          "else": {
+            "steps": {
+              "name": "query",
+              "module": "dbconnector",
+              "action": "paged",
+              "options": {
+                "connection": "db",
+                "sql": {
+                  "type": "SELECT",
+                  "columns": [
+                    {
+                      "table": "tickets",
+                      "column": "*"
+                    },
+                    {
+                      "table": "status_tickets",
+                      "column": "name",
+                      "alias": "status_nome"
+                    },
+                    {
+                      "table": "department_tickets",
+                      "column": "name",
+                      "alias": "departamento_nome"
+                    },
+                    {
+                      "table": "cliente",
+                      "column": "fullname",
+                      "alias": "cliente_nome"
+                    },
+                    {
+                      "table": "responsavel",
+                      "column": "fullname",
+                      "alias": "responsavel_nome"
+                    }
+                  ],
+                  "params": [
+                    {
+                      "operator": "equal",
+                      "type": "expression",
+                      "name": ":P1",
+                      "value": "{{$_GET.status}}",
+                      "test": ""
+                    },
+                    {
+                      "operator": "contains",
+                      "type": "expression",
+                      "name": ":P2",
+                      "value": "{{$_GET.title}}",
+                      "test": ""
+                    },
+                    {
+                      "operator": "equal",
+                      "type": "expression",
+                      "name": ":P3",
+                      "value": "{{$_GET.department}}",
+                      "test": ""
+                    },
+                    {
+                      "operator": "equal",
+                      "type": "expression",
+                      "name": ":P4",
+                      "value": "{{identity}}",
+                      "test": ""
+                    }
+                  ],
+                  "table": {
+                    "name": "tickets"
+                  },
+                  "primary": "id",
+                  "joins": [
+                    {
+                      "table": "department_tickets",
+                      "column": "*",
+                      "type": "LEFT",
+                      "clauses": {
+                        "condition": "AND",
+                        "rules": [
+                          {
+                            "table": "department_tickets",
+                            "column": "id",
+                            "operator": "equal",
+                            "operation": "=",
+                            "value": {
+                              "table": "tickets",
+                              "column": "department_id",
+                              "type": "number"
+                            }
+                          }
+                        ]
+                      },
+                      "primary": "id"
+                    },
+                    {
+                      "table": "users",
+                      "column": "*",
+                      "alias": "cliente",
+                      "type": "LEFT",
+                      "clauses": {
+                        "condition": "AND",
+                        "rules": [
+                          {
+                            "table": "cliente",
+                            "column": "id",
+                            "operator": "equal",
+                            "operation": "=",
+                            "value": {
+                              "table": "tickets",
+                              "column": "client_id",
+                              "type": "number"
+                            }
+                          }
+                        ]
+                      },
+                      "primary": "id"
+                    },
+                    {
+                      "table": "users",
+                      "column": "*",
+                      "alias": "responsavel",
+                      "type": "LEFT",
+                      "clauses": {
+                        "condition": "AND",
+                        "rules": [
+                          {
+                            "table": "responsavel",
+                            "column": "id",
+                            "operator": "equal",
+                            "operation": "=",
+                            "value": {
+                              "table": "tickets",
+                              "column": "responsible_id",
+                              "type": "number"
+                            }
+                          }
+                        ]
+                      },
+                      "primary": "id"
+                    },
+                    {
+                      "table": "status_tickets",
+                      "column": "*",
+                      "type": "LEFT",
+                      "clauses": {
+                        "condition": "AND",
+                        "rules": [
+                          {
+                            "table": "status_tickets",
+                            "column": "id",
+                            "operator": "equal",
+                            "operation": "=",
+                            "value": {
+                              "table": "tickets",
+                              "column": "status",
+                              "type": "number"
+                            }
+                          }
+                        ]
+                      },
+                      "primary": "id"
+                    }
+                  ],
+                  "orders": [],
+                  "wheres": {
+                    "condition": "AND",
+                    "rules": [
+                      {
+                        "condition": "AND",
+                        "rules": [
+                          {
+                            "id": "tickets.status",
+                            "field": "tickets.status",
+                            "type": "double",
+                            "operator": "equal",
+                            "value": "{{$_GET.status}}",
+                            "data": {
+                              "table": "tickets",
+                              "column": "status",
+                              "type": "number",
+                              "columnObj": {
+                                "type": "integer",
+                                "primary": false,
+                                "unique": false,
+                                "nullable": true,
+                                "name": "status"
+                              }
+                            },
+                            "operation": "="
+                          }
+                        ],
+                        "conditional": "{{$_GET.status}}"
+                      },
+                      {
+                        "condition": "AND",
+                        "rules": [
+                          {
+                            "id": "tickets.tittle",
+                            "field": "tickets.tittle",
+                            "type": "string",
+                            "operator": "contains",
+                            "value": "{{$_GET.title}}",
+                            "data": {
+                              "table": "tickets",
+                              "column": "tittle",
+                              "type": "text",
+                              "columnObj": {
+                                "type": "string",
+                                "maxLength": 255,
+                                "primary": false,
+                                "unique": false,
+                                "nullable": true,
+                                "name": "tittle"
+                              }
+                            },
+                            "operation": "LIKE"
+                          }
+                        ],
+                        "conditional": "{{$_GET.title}}"
+                      },
+                      {
+                        "condition": "AND",
+                        "rules": [
+                          {
+                            "id": "tickets.department_id",
+                            "field": "tickets.department_id",
+                            "type": "double",
+                            "operator": "equal",
+                            "value": "{{$_GET.department}}",
+                            "data": {
+                              "table": "tickets",
+                              "column": "department_id",
+                              "type": "number",
+                              "columnObj": {
+                                "type": "reference",
+                                "primary": false,
+                                "unique": false,
+                                "nullable": true,
+                                "references": "id",
+                                "inTable": "department_tickets",
+                                "referenceType": "integer",
+                                "onUpdate": "CASCADE",
+                                "onDelete": "CASCADE",
+                                "name": "department_id"
+                              }
+                            },
+                            "operation": "="
+                          }
+                        ],
+                        "conditional": "{{$_GET.department}}"
+                      },
+                      {
+                        "id": "cliente.id",
+                        "field": "cliente.id",
+                        "type": "double",
+                        "operator": "equal",
+                        "value": "{{identity}}",
+                        "data": {
+                          "table": "cliente",
+                          "column": "id",
+                          "type": "number",
+                          "columnObj": {
+                            "type": "increments",
+                            "default": "",
+                            "primary": true,
+                            "unique": true,
+                            "nullable": false,
+                            "name": "id"
+                          }
+                        },
+                        "operation": "="
+                      }
+                    ],
+                    "conditional": null,
+                    "valid": true
+                  },
+                  "query": "select \"tickets\".*, \"status_tickets\".\"name\" as \"status_nome\", \"department_tickets\".\"name\" as \"departamento_nome\", \"cliente\".\"fullname\" as \"cliente_nome\", \"responsavel\".\"fullname\" as \"responsavel_nome\" from \"tickets\" left join \"department_tickets\" on \"department_tickets\".\"id\" = \"tickets\".\"department_id\" left join \"users\" as \"cliente\" on \"cliente\".\"id\" = \"tickets\".\"client_id\" left join \"users\" as \"responsavel\" on \"responsavel\".\"id\" = \"tickets\".\"responsible_id\" left join \"status_tickets\" on \"status_tickets\".\"id\" = \"tickets\".\"status\" where (\"tickets\".\"status\" = ?) and (\"tickets\".\"tittle\" like ?) and (\"tickets\".\"department_id\" = ?) and \"cliente\".\"id\" = ?"
+                }
+              },
+              "output": true,
+              "meta": [
+                {
+                  "name": "offset",
+                  "type": "number"
+                },
+                {
+                  "name": "limit",
+                  "type": "number"
+                },
+                {
+                  "name": "total",
+                  "type": "number"
+                },
+                {
+                  "name": "page",
+                  "type": "object",
+                  "sub": [
+                    {
+                      "name": "offset",
+                      "type": "object",
+                      "sub": [
+                        {
+                          "name": "first",
+                          "type": "number"
+                        },
+                        {
+                          "name": "prev",
+                          "type": "number"
+                        },
+                        {
+                          "name": "next",
+                          "type": "number"
+                        },
+                        {
+                          "name": "last",
+                          "type": "number"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "current",
+                      "type": "number"
+                    },
+                    {
+                      "name": "total",
+                      "type": "number"
+                    }
+                  ]
+                },
+                {
+                  "name": "data",
+                  "type": "array",
+                  "sub": [
+                    {
+                      "type": "number",
+                      "name": "id"
+                    },
+                    {
+                      "type": "datetime",
+                      "name": "created_at"
+                    },
+                    {
+                      "type": "datetime",
+                      "name": "updated_at"
+                    },
+                    {
+                      "type": "text",
+                      "name": "tittle"
+                    },
+                    {
+                      "type": "text",
+                      "name": "description"
+                    },
+                    {
+                      "type": "number",
+                      "name": "send_email"
+                    },
+                    {
+                      "type": "number",
+                      "name": "status"
+                    },
+                    {
+                      "type": "number",
+                      "name": "product_id"
+                    },
+                    {
+                      "type": "number",
+                      "name": "responsible_id"
+                    },
+                    {
+                      "type": "number",
+                      "name": "client_id"
+                    },
+                    {
+                      "type": "number",
+                      "name": "department_id"
+                    },
+                    {
+                      "type": "text",
+                      "name": "token"
+                    },
+                    {
+                      "type": "text",
+                      "name": "status_nome"
+                    },
+                    {
+                      "type": "text",
+                      "name": "departamento_nome"
+                    },
+                    {
+                      "type": "text",
+                      "name": "cliente_nome"
+                    },
+                    {
+                      "type": "text",
+                      "name": "responsavel_nome"
+                    }
+                  ]
+                }
+              ],
+              "outputType": "object",
+              "collapsed": true
+            }
+          }
+        },
+        "outputType": "boolean"
+      }
+    ]
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "meta": {
+    "$_GET": [
+      {
+        "type": "text",
+        "name": "id"
+      }
+    ]
+  },
+  "exec": {
+    "steps": [
+      {
+        "name": "identity",
+        "module": "auth",
+        "action": "identify",
+        "options": {
+          "provider": "auth"
+        },
+        "meta": [],
+        "output": true
+      },
+      {
+        "name": "user",
+        "module": "dbconnector",
+        "action": "single",
+        "options": {
+          "connection": "db",
+          "sql": {
+            "type": "SELECT",
+            "columns": [
+              {
+                "table": "users",
+                "column": "avatar"
+              },
+              {
+                "table": "users",
+                "column": "permission_level"
+              },
+              {
+                "table": "users",
+                "column": "fullname"
+              },
+              {
+                "table": "users",
+                "column": "type_user_id"
+              },
+              {
+                "table": "users",
+                "column": "token"
+              },
+              {
+                "table": "users",
+                "column": "id"
+              }
+            ],
+            "params": [
+              {
+                "operator": "equal",
+                "type": "expression",
+                "name": ":P1",
+                "value": "{{identity}}",
+                "test": ""
+              }
+            ],
+            "table": {
+              "name": "users"
+            },
+            "primary": "id",
+            "joins": [],
+            "wheres": {
+              "condition": "AND",
+              "rules": [
+                {
+                  "id": "users.id",
+                  "field": "users.id",
+                  "type": "double",
+                  "operator": "equal",
+                  "value": "{{identity}}",
+                  "data": {
+                    "table": "users",
+                    "column": "id",
+                    "type": "number",
+                    "columnObj": {
+                      "type": "increments",
+                      "default": "",
+                      "primary": true,
+                      "unique": true,
+                      "nullable": false,
+                      "name": "id"
+                    }
+                  },
+                  "operation": "=",
+                  "table": "users"
+                }
+              ],
+              "conditional": null,
+              "valid": true
+            },
+            "query": "select \"avatar\", \"permission_level\", \"fullname\", \"type_user_id\", \"token\", \"id\" from \"users\" where \"users\".\"id\" = ?",
+            "orders": []
+          }
+        },
+        "output": true,
+        "meta": [
+          {
+            "type": "text",
+            "name": "avatar"
+          },
+          {
+            "type": "number",
+            "name": "permission_level"
+          },
+          {
+            "type": "text",
+            "name": "fullname"
+          },
+          {
+            "type": "number",
+            "name": "type_user_id"
+          },
+          {
+            "type": "text",
+            "name": "token"
+          },
+          {
+            "type": "number",
+            "name": "id"
+          }
+        ],
+        "outputType": "object",
+        "collapsed": true
+      },
+      {
+        "name": "user_name",
+        "module": "core",
+        "action": "setvalue",
+        "options": {
+          "value": "{{user.fullname.split(' ')[0]}}"
+        },
+        "meta": [],
+        "outputType": "text",
+        "output": true
+      },
+      {
+        "name": "",
+        "module": "core",
+        "action": "condition",
+        "options": {
+          "if": "{{user.avatar}}",
+          "then": {
+            "steps": {
+              "name": "user_photo",
+              "module": "core",
+              "action": "setvalue",
+              "options": {
+                "value": "{{user.avatar}}"
+              },
+              "meta": [],
+              "outputType": "text",
+              "output": true
+            }
+          },
+          "else": {
+            "steps": {
+              "name": "user_photo",
+              "module": "core",
+              "action": "setvalue",
+              "options": {
+                "value": "/assets/images/user_default.jpg"
+              },
+              "meta": [],
+              "outputType": "text",
+              "output": true
+            }
+          }
+        },
+        "outputType": "boolean"
+      }
+    ]
+  }
+}

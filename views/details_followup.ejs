@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <script src="/dmxAppConnect/dmxAppConnect.js"></script>
+  <meta name="ac:route" content="/followups/:token?">
+  <!-- Twitter meta-->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:site" content="@pratikborsadiya">
+  <meta property="twitter:creator" content="@pratikborsadiya">
+  <!-- Open Graph Meta-->
+  <meta property="og:type" content="website">
+  <title>Followups CHamado</title>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Main CSS-->
+  <!-- Font-icon css-->
+  <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous" />
+  <script src="/js/jquery-3.5.1.slim.min.js"></script>
+  <link rel="stylesheet" href="/fontawesome6/css/all.min.css" />
+  <script src="/dmxAppConnect/dmxBootstrap4Navigation/dmxBootstrap4Navigation.js" defer></script>
+  <link rel="stylesheet" href="/assets/css/main.css" />
+  <link rel="stylesheet" href="/bootstrap/5/css/bootstrap.min.css" />
+  <script src="/dmxAppConnect/dmxBootstrap4Modal/dmxBootstrap4Modal.js" defer></script>
+  <link rel="stylesheet" href="/dmxAppConnect/dmxNotifications/dmxNotifications.css" />
+  <script src="/dmxAppConnect/dmxNotifications/dmxNotifications.js" defer></script>
+  <link rel="stylesheet" href="/dmxAppConnect/dmxBootstrap4TableGenerator/dmxBootstrap4TableGenerator.css" />
+  <script src="/dmxAppConnect/dmxFormatter/dmxFormatter.js" defer></script>
+  <script src="/dmxAppConnect/dmxBrowser/dmxBrowser.js" defer></script>
+  <script src="/dmxAppConnect/dmxBootbox5/bootstrap-modbox.min.js" defer></script>
+  <script src="/dmxAppConnect/dmxBootbox5/dmxBootbox5.js" defer></script>
+  <script src="/dmxAppConnect/dmxBootbox/bootbox.all.min.js" defer></script>
+  <script src="/dmxAppConnect/dmxBootbox/dmxBootbox.js" defer></script>
+</head>
+
+<body class="app sidebar-mini" is="dmx-app" id="app_followups">
+
+
+
+
+  <dmx-serverconnect id="sc_get_ticket" url="/api/tickets/get_ticket_by_token" dmx-param:token="query.token"></dmx-serverconnect>
+  <!-- Navbar-->
+  <dmx-serverconnect id="sc_followups" url="/api/followups/list_follow_by_id_tickets" dmx-param:ticket_id="sc_get_ticket.data.query.id"></dmx-serverconnect>
+  <dmx-serverconnect id="sc_listar_arquivos_chamados" url="/api/files/list_files_by_id_ticket" dmx-param:ticket_id="sc_get_ticket.data.query.id"></dmx-serverconnect><dmx-notifications id="notifies1"></dmx-notifications>
+  <div is="dmx-browser" id="browser1"></div><%- await include('/partials/header', Object.assign({}, locals)) %>
+  <!-- Sidebar menu-->
+  <div class="app-sidebar__overlay" data-toggle="sidebar"></div>
+  <%- await include('/partials/sidebar_left', Object.assign({}, locals)) %>
+  <main class="app-content">
+    <div class="app-title">
+      <div>
+        <h1><i class="bi-eye"></i>&nbsp;Interações -&nbsp;{{sc_get_ticket.data.query.tittle}}</h1>
+      </div>
+      <ul class="app-breadcrumb breadcrumb">
+        <li class="breadcrumb-item"></li>
+      </ul>
+    </div>
+    <div class="tile">
+      <div class="row">
+        <div class="col">
+
+          <div class="row">
+            <div class="col-12">
+              <a href="/gerenciar-chamado/{{tableRepeat2[0].token}}" dmx-bind:href="'/gerenciar-chamado/'+sc_get_ticket.data.query.token"><button id="btn2" class="btn btn-block btn-info"><i class="bi-pencil-fill"></i> Editar</button>
+              </a>
+            </div>
+            <div class="col-md-4">
+              <p><b>Prioridade:</b></p>
+              <p><b>Produto contratado: {{sc_get_ticket.data.query.produto_nome}}</b></p>
+
+            </div>
+            <div class="col-md-4 col">
+              <p><b>Departamento: {{sc_get_ticket.data.query.departamento_nome}}</b></p>
+              <p><b>Responsável: {{sc_get_ticket.data.query.responsavel_nome}}</b></p>
+
+            </div>
+            <div class="col-md-4 col">
+              <p><b>Aberto por: {{sc_get_ticket.data.query.cliente_nome}}</b></p>
+              <p><b>Status: {{sc_get_ticket.data.query.status_nome}}</b></p>
+
+            </div>
+
+          </div>
+          <div class="row mt-3 mb-3">
+            <div class="col" dmx-html="sc_get_ticket.data.query.description">
+              <p class="text-justify">{{sc_get_ticket.data.query.description}}</p>
+            </div>
+          </div>
+          <div class="row">
+            <div class="mt-2 mb-2 col-12">
+              <h6>Observações:</h6>
+            </div>
+            <div class="mt-2 mb-2 col-12">
+              <button id="btn1" class="btn btn-primary" dmx-on:click="modal1.toggle()"><i class="bi-pencil"></i>&nbsp;Escrever mensagem</button>
+            </div>
+            <div class="mt-2 mb-2 col-12" dmx-show="sc_followups.data.query.hasItems()">
+              <div class="table-responsive">
+                <table class="table table-striped table-bordered table-sm">
+                  <thead>
+                    <tr>
+                      <th style="width: 150px;">Data</th>
+                      <th style="width: 220px;">Autor</th>
+                      <th>Descrição</th>
+                    </tr>
+                  </thead>
+                  <tbody is="dmx-repeat" dmx-generator="bs4table" dmx-bind:repeat="sc_followups.data.query" id="tableRepeat1">
+                    <tr>
+                      <td dmx-text="created_at.formatDate('dd/MM/yyyy hh:mm')"></td>
+                      <td dmx-text="autor_nome"></td>
+                      <td dmx-text="description"></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="col">
+              <form is="dmx-serverconnect-form" id="form_upload_file" method="post" action="/api/files/crud" dmx-generator="bootstrap4" dmx-form-type="vertical" dmx-on:success="notifies1.success('Imagem enviada com sucesso');sc_listar_arquivos_chamados.load({});form_upload_file.reset()">
+                <input type="hidden" name="ticket_id" id="inp_ticket_id" dmx-bind:value="sc_get_ticket.data.query.id">
+                <div class="form-group col mb-2">
+                  <label for="inp_file" class="col-12 mb-2">Arquivo</label>
+                  <input type="file" class="form-control-file" id="inp_file" name="file[]" aria-describedby="inp_file_help" multiple="true">
+                </div>
+                <div class="form-group mb-2">
+                  <button type="submit" class="btn btn-primary" dmx-bind:disabled="state.executing">Enviar <span class="spinner-border spinner-border-sm" role="status" dmx-show="state.executing"></span></button>
+                </div>
+              </form>
+            </div>
+            <div class="col-12 mb-2">
+              <h6>Arquivos</h6>
+            </div>
+            <div class="col-12">
+              <div class="table-responsive">
+                <table class="table table-striped table-bordered table-hover table-sm">
+                  <thead>
+                    <tr>
+                      <th>Data</th>
+                      <th>Arquivo</th>
+                      <th>Tipo</th>
+                      <th style="width: 190px;">Ação</th>
+                    </tr>
+                  </thead>
+                  <tbody is="dmx-repeat" dmx-generator="bs4table" dmx-bind:repeat="sc_listar_arquivos_chamados.data.query" id="tableRepeat2">
+                    <tr>
+                      <td dmx-text="created_at.formatDate('dd/MM/yyyy hh:mm')"></td>
+                      <td dmx-text="file_name"></td>
+                      <td dmx-text="file_type"></td>
+                      <td class="text-center">
+                        <a href="" dmx-bind:href="sc_listar_arquivos_chamados.data.query[0].file_url" download><button id="btn2" class="btn btn-primary"><i class="bi-cloud-download"></i>&nbsp;Baixar</button></a><button id="btn3" class="btn btn-danger" dmx-on:click="run({'bootbox.confirm':{buttons:{confirm:{label:'SIM',className:'btn-success'},cancel:{label:'NÃO',className:'btn-danger'}},title:'Aviso!',message:'Deseja exlcuir ?',size:'sm',then:{steps:[{serverConnect:{name:'sc',outputType:'object',url:'/api/files/delete',site:'projetocrm',params:{id:`id`}}},{run:{outputType:'text',action:`sc_listar_arquivos_chamados.load({});notifies1.success(\'Arquivo deletado\')`}}]}}})"><i class="fa-solid fa-trash-can"></i></button>
+
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+
+      </div>
+    </div>
+  </main>
+  <div class="modal fade" id="modal1" is="dmx-bs4-modal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Anotação</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close" dmx-on:click="modal1.toggle()">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <form is="dmx-serverconnect-form" id="serverconnectform1" method="post" action="/api/followups/crud" dmx-generator="bootstrap4" dmx-form-type="vertical" dmx-on:success="notifies1.success('Salvo com sucesso');sc_followups.load({});modal1.toggle();serverconnectform1.reset()" dmx-on:error="notifies1.danger('Algo deu errado')">
+            <div class="form-group">
+              <textarea id="inp_description" name="description" rows="6" placeholder="Descrição" class="form-control"></textarea>
+            </div>
+            <input type="hidden" name="ticket_id" id="inp_ticket_id" dmx-bind:value="sc_get_ticket.data.query.id">
+            <div class="form-group text-center mt-2">
+              <button type="submit" class="btn btn-primary" dmx-bind:disabled="state.executing">Salvar <span class="spinner-border spinner-border-sm" role="status" dmx-show="state.executing"></span></button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Essential javascripts for application to work-->
+  <script src="/assets/js/main.js"></script>
+  <!-- Page specific javascripts-->
+  <!-- Google analytics script-->
+  <script type="text/javascript">
+    if(document.location.hostname == 'pratikborsadiya.in') {
+      	(function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+      	(i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+      	m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+      	})(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+      	ga('create', 'UA-72504830-1', 'auto');
+      	ga('send', 'pageview');
+      }
+  </script>
+  <script src="/bootstrap/5/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

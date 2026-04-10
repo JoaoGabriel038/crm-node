@@ -1,0 +1,11 @@
+{
+  "name": "mail",
+  "module": "mail",
+  "action": "setup",
+  "options": {
+    "host": "sandbox.smtp.mailtrap.io",
+    "port": 2525,
+    "username": "2ddbcb7666eb60",
+    "password": "ed39f0234423fb"
+  }
+}

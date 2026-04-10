@@ -1,0 +1,194 @@
+{
+  "meta": {
+    "$_GET": [
+      {
+        "type": "text",
+        "name": "token"
+      }
+    ]
+  },
+  "exec": {
+    "steps": [
+      {
+        "name": "query",
+        "module": "dbconnector",
+        "action": "single",
+        "options": {
+          "connection": "db",
+          "sql": {
+            "type": "SELECT",
+            "columns": [],
+            "params": [
+              {
+                "operator": "equal",
+                "type": "expression",
+                "name": ":P1",
+                "value": "{{$_GET.token}}",
+                "test": ""
+              }
+            ],
+            "table": {
+              "name": "users"
+            },
+            "primary": "id",
+            "joins": [],
+            "wheres": {
+              "condition": "AND",
+              "rules": [
+                {
+                  "id": "users.token",
+                  "field": "users.token",
+                  "type": "string",
+                  "operator": "equal",
+                  "value": "{{$_GET.token}}",
+                  "data": {
+                    "table": "users",
+                    "column": "token",
+                    "type": "text",
+                    "columnObj": {
+                      "type": "string",
+                      "maxLength": 255,
+                      "primary": false,
+                      "unique": false,
+                      "nullable": true,
+                      "name": "token"
+                    }
+                  },
+                  "operation": "="
+                }
+              ],
+              "conditional": null,
+              "valid": true
+            },
+            "query": "select * from \"users\" where \"users\".\"token\" = ?"
+          }
+        },
+        "output": true,
+        "meta": [
+          {
+            "type": "number",
+            "name": "id"
+          },
+          {
+            "type": "text",
+            "name": "fullname"
+          },
+          {
+            "type": "text",
+            "name": "email"
+          },
+          {
+            "type": "text",
+            "name": "password"
+          },
+          {
+            "type": "text",
+            "name": "cellphone"
+          },
+          {
+            "type": "text",
+            "name": "cpf"
+          },
+          {
+            "type": "text",
+            "name": "cnpj"
+          },
+          {
+            "type": "text",
+            "name": "zipcode"
+          },
+          {
+            "type": "text",
+            "name": "address"
+          },
+          {
+            "type": "text",
+            "name": "neightborhood"
+          },
+          {
+            "type": "text",
+            "name": "city"
+          },
+          {
+            "type": "text",
+            "name": "uf"
+          },
+          {
+            "type": "text",
+            "name": "company"
+          },
+          {
+            "type": "text",
+            "name": "phone"
+          },
+          {
+            "type": "text",
+            "name": "avatar"
+          },
+          {
+            "type": "text",
+            "name": "token"
+          },
+          {
+            "type": "number",
+            "name": "type_user_id"
+          },
+          {
+            "type": "number",
+            "name": "permission_level"
+          },
+          {
+            "type": "datetime",
+            "name": "created_at"
+          },
+          {
+            "type": "datetime",
+            "name": "uptaded_at"
+          },
+          {
+            "type": "number",
+            "name": "department_id"
+          }
+        ],
+        "outputType": "object",
+        "collapsed": true
+      },
+      {
+        "name": "",
+        "module": "core",
+        "action": "condition",
+        "options": {
+          "if": "{{query.avatar}}",
+          "then": {
+            "steps": {
+              "name": "user_avatar",
+              "module": "core",
+              "action": "setvalue",
+              "options": {
+                "value": "{{query.avatar}}"
+              },
+              "meta": [],
+              "outputType": "text",
+              "output": true,
+              "collapsed": true
+            }
+          },
+          "else": {
+            "steps": {
+              "name": "user_avatar",
+              "module": "core",
+              "action": "setvalue",
+              "options": {
+                "value": "/assets/images/user_default.jpg"
+              },
+              "meta": [],
+              "outputType": "text",
+              "output": true
+            }
+          }
+        },
+        "outputType": "boolean"
+      }
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "meta": {
+    "$_GET": [
+      {
+        "type": "text",
+        "name": "sort"
+      },
+      {
+        "type": "text",
+        "name": "dir"
+      }
+    ]
+  },
+  "exec": {
+    "steps": {
+      "name": "query",
+      "module": "dbconnector",
+      "action": "select",
+      "options": {
+        "connection": "db",
+        "sql": {
+          "type": "SELECT",
+          "columns": [],
+          "params": [],
+          "table": {
+            "name": "department_tickets"
+          },
+          "primary": "id",
+          "joins": [],
+          "orders": [
+            {
+              "table": "department_tickets",
+              "column": "name",
+              "direction": "ASC"
+            }
+          ],
+          "query": "select * from \"department_tickets\" order by \"name\" ASC"
+        }
+      },
+      "output": true,
+      "meta": [
+        {
+          "type": "number",
+          "name": "id"
+        },
+        {
+          "type": "text",
+          "name": "name"
+        }
+      ],
+      "outputType": "array"
+    }
+  }
+}

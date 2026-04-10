@@ -1,0 +1,563 @@
+{
+  "meta": {
+    "$_POST": [
+      {
+        "type": "text",
+        "name": "description"
+      },
+      {
+        "type": "number",
+        "name": "ticket_id"
+      }
+    ],
+    "$_SESSION": [
+      {
+        "type": "text",
+        "name": "HTTPS_HOST"
+      }
+    ]
+  },
+  "exec": {
+    "steps": [
+      {
+        "name": "",
+        "module": "auth",
+        "action": "restrict",
+        "options": {
+          "provider": "auth",
+          "loginUrl": "/login"
+        }
+      },
+      {
+        "name": "identity",
+        "module": "auth",
+        "action": "identify",
+        "options": {
+          "provider": "auth"
+        },
+        "meta": []
+      },
+      {
+        "name": "insert",
+        "module": "dbupdater",
+        "action": "insert",
+        "options": {
+          "connection": "db",
+          "sql": {
+            "type": "insert",
+            "values": [
+              {
+                "table": "followups",
+                "column": "created_at",
+                "type": "datetime",
+                "value": "{{NOW}}"
+              },
+              {
+                "table": "followups",
+                "column": "description",
+                "type": "text",
+                "value": "{{$_POST.description}}"
+              },
+              {
+                "table": "followups",
+                "column": "author_id",
+                "type": "number",
+                "value": "{{identity}}"
+              },
+              {
+                "table": "followups",
+                "column": "ticket_id",
+                "type": "number",
+                "value": "{{$_POST.ticket_id}}"
+              }
+            ],
+            "table": "followups",
+            "returning": "id",
+            "query": "insert into \"followups\" (\"author_id\", \"created_at\", \"description\", \"ticket_id\") values (?, ?, ?, ?) returning \"id\"",
+            "params": [
+              {
+                "name": ":P1",
+                "type": "expression",
+                "value": "{{NOW}}",
+                "test": ""
+              },
+              {
+                "name": ":P2",
+                "type": "expression",
+                "value": "{{$_POST.description}}",
+                "test": ""
+              },
+              {
+                "name": ":P3",
+                "type": "expression",
+                "value": "{{identity}}",
+                "test": ""
+              },
+              {
+                "name": ":P4",
+                "type": "expression",
+                "value": "{{$_POST.ticket_id}}",
+                "test": ""
+              }
+            ]
+          }
+        },
+        "meta": [
+          {
+            "name": "identity",
+            "type": "text"
+          },
+          {
+            "name": "affected",
+            "type": "number"
+          }
+        ]
+      },
+      {
+        "name": "chamado",
+        "module": "dbconnector",
+        "action": "single",
+        "options": {
+          "connection": "db",
+          "sql": {
+            "type": "SELECT",
+            "columns": [
+              {
+                "table": "tickets",
+                "column": "*",
+                "aggregate": ""
+              },
+              {
+                "table": "Cliente",
+                "column": "fullname",
+                "alias": "cliente_nome"
+              },
+              {
+                "table": "Cliente",
+                "column": "email",
+                "alias": "cliente_email"
+              },
+              {
+                "table": "Responsavel",
+                "column": "fullname",
+                "alias": "responsavel_nome"
+              },
+              {
+                "table": "Responsavel",
+                "column": "email",
+                "alias": "responsavel_email"
+              }
+            ],
+            "params": [
+              {
+                "operator": "equal",
+                "type": "expression",
+                "name": ":P1",
+                "value": "{{$_POST.ticket_id}}",
+                "test": ""
+              }
+            ],
+            "table": {
+              "name": "tickets"
+            },
+            "primary": "id",
+            "joins": [
+              {
+                "table": "users",
+                "column": "*",
+                "alias": "Cliente",
+                "type": "LEFT",
+                "clauses": {
+                  "condition": "AND",
+                  "rules": [
+                    {
+                      "table": "Cliente",
+                      "column": "id",
+                      "operator": "equal",
+                      "operation": "=",
+                      "value": {
+                        "table": "tickets",
+                        "column": "client_id",
+                        "type": "number"
+                      }
+                    }
+                  ]
+                },
+                "primary": "id"
+              },
+              {
+                "table": "users",
+                "column": "*",
+                "alias": "Responsavel",
+                "type": "LEFT",
+                "clauses": {
+                  "condition": "AND",
+                  "rules": [
+                    {
+                      "table": "Responsavel",
+                      "column": "id",
+                      "operator": "equal",
+                      "operation": "=",
+                      "value": {
+                        "table": "tickets",
+                        "column": "responsible_id",
+                        "type": "number"
+                      }
+                    }
+                  ]
+                },
+                "primary": "id"
+              }
+            ],
+            "wheres": {
+              "condition": "AND",
+              "rules": [
+                {
+                  "id": "tickets.id",
+                  "field": "tickets.id",
+                  "type": "double",
+                  "operator": "equal",
+                  "value": "{{$_POST.ticket_id}}",
+                  "data": {
+                    "table": "tickets",
+                    "column": "id",
+                    "type": "number",
+                    "columnObj": {
+                      "type": "increments",
+                      "default": "",
+                      "primary": true,
+                      "unique": true,
+                      "nullable": false,
+                      "name": "id"
+                    }
+                  },
+                  "operation": "=",
+                  "table": "tickets"
+                }
+              ],
+              "conditional": null,
+              "valid": true
+            },
+            "query": "select \"tickets\".*, \"Cliente\".\"fullname\" as \"cliente_nome\", \"Cliente\".\"email\" as \"cliente_email\", \"Responsavel\".\"fullname\" as \"responsavel_nome\", \"Responsavel\".\"email\" as \"responsavel_email\" from \"tickets\" left join \"users\" as \"Cliente\" on \"Cliente\".\"id\" = \"tickets\".\"client_id\" left join \"users\" as \"Responsavel\" on \"Responsavel\".\"id\" = \"tickets\".\"responsible_id\" where \"tickets\".\"id\" = ?"
+          }
+        },
+        "meta": [
+          {
+            "type": "number",
+            "name": "id"
+          },
+          {
+            "type": "datetime",
+            "name": "created_at"
+          },
+          {
+            "type": "datetime",
+            "name": "updated_at"
+          },
+          {
+            "type": "text",
+            "name": "tittle"
+          },
+          {
+            "type": "text",
+            "name": "description"
+          },
+          {
+            "type": "number",
+            "name": "send_email"
+          },
+          {
+            "type": "number",
+            "name": "status"
+          },
+          {
+            "type": "number",
+            "name": "product_id"
+          },
+          {
+            "type": "number",
+            "name": "responsible_id"
+          },
+          {
+            "type": "number",
+            "name": "client_id"
+          },
+          {
+            "type": "number",
+            "name": "department_id"
+          },
+          {
+            "type": "text",
+            "name": "token"
+          },
+          {
+            "type": "text",
+            "name": "cliente_nome"
+          },
+          {
+            "type": "text",
+            "name": "cliente_email"
+          },
+          {
+            "type": "text",
+            "name": "responsavel_nome"
+          },
+          {
+            "type": "text",
+            "name": "responsavel_email"
+          }
+        ],
+        "outputType": "object"
+      },
+      {
+        "name": "",
+        "module": "core",
+        "action": "condition",
+        "options": {
+          "if": "{{chamado.responsible_id==identity}}",
+          "then": {
+            "steps": [
+              {
+                "name": "",
+                "module": "mail",
+                "action": "send",
+                "options": {
+                  "instance": "mail",
+                  "subject": "{{'Existe uma nova interação no chamado '+chamado.tittle}}",
+                  "fromName": "Suporte Joao",
+                  "fromEmail": "suporte@joao.com.br",
+                  "toName": "{{chamado.cliente_nome}}",
+                  "toEmail": "{{chamado.cliente_email}}",
+                  "contentType": "html",
+                  "body": "<p>Olá&nbsp;{{chamado.cliente_nome}}, o chamado recebeu uma nova interação!</p><p>Data:&nbsp;{{chamado.updated_at.formatDate('dd/MM/yyyy - hh:mm', false)}}</p><p>Reponsável:&nbsp;{{chamado.responsavel_nome}}</p><p>Chamado:&nbsp;{{chamado.tittle}}</p><p><br></p><p><a href=\"https://{{$_SESSION.HTTPS_HOST}}\">Clique aqui para visualizar</a></p>"
+                }
+              },
+              {
+                "name": "insert_notification",
+                "module": "dbupdater",
+                "action": "insert",
+                "options": {
+                  "connection": "db",
+                  "sql": {
+                    "type": "insert",
+                    "values": [
+                      {
+                        "table": "notifications",
+                        "column": "created_at",
+                        "type": "datetime",
+                        "value": "{{NOW}}"
+                      },
+                      {
+                        "table": "notifications",
+                        "column": "title",
+                        "type": "text",
+                        "value": "{{'Você teve uma nova interação no chamado Nº '+chamado.id}}"
+                      },
+                      {
+                        "table": "notifications",
+                        "column": "icon",
+                        "type": "text",
+                        "value": "fa fa-envelope"
+                      },
+                      {
+                        "table": "notifications",
+                        "column": "url",
+                        "type": "text",
+                        "value": "{{'/followups'+chamado.token}}"
+                      },
+                      {
+                        "table": "notifications",
+                        "column": "status",
+                        "type": "text",
+                        "value": "2"
+                      },
+                      {
+                        "table": "notifications",
+                        "column": "user_id",
+                        "type": "number",
+                        "value": "{{chamado.client_id}}"
+                      },
+                      {
+                        "table": "notifications",
+                        "column": "ticket_id",
+                        "type": "number",
+                        "value": "{{chamado.id}}"
+                      }
+                    ],
+                    "table": "notifications",
+                    "returning": "id",
+                    "query": "insert into \"notifications\" (\"created_at\", \"icon\", \"status\", \"ticket_id\", \"title\", \"url\", \"user_id\") values (?, ?, ?, ?, ?, ?, ?)",
+                    "params": [
+                      {
+                        "name": ":P1",
+                        "type": "expression",
+                        "value": "{{NOW}}",
+                        "test": ""
+                      },
+                      {
+                        "name": ":P2",
+                        "type": "expression",
+                        "value": "{{'Você teve uma nova interação no chamado Nº '+chamado.id}}",
+                        "test": ""
+                      },
+                      {
+                        "name": ":P3",
+                        "type": "expression",
+                        "value": "{{'/followups'+chamado.token}}",
+                        "test": ""
+                      },
+                      {
+                        "name": ":P4",
+                        "type": "expression",
+                        "value": "{{chamado.client_id}}",
+                        "test": ""
+                      },
+                      {
+                        "name": ":P5",
+                        "type": "expression",
+                        "value": "{{chamado.id}}",
+                        "test": ""
+                      }
+                    ]
+                  }
+                },
+                "meta": [
+                  {
+                    "name": "identity",
+                    "type": "text"
+                  },
+                  {
+                    "name": "affected",
+                    "type": "number"
+                  }
+                ]
+              }
+            ]
+          },
+          "else": {
+            "steps": [
+              {
+                "name": "",
+                "module": "mail",
+                "action": "send",
+                "options": {
+                  "instance": "mail",
+                  "subject": "{{'Existe uma nova interação no chamado '+chamado.tittle}}",
+                  "fromName": "Suporte Joao",
+                  "fromEmail": "suporte@joao.com.br",
+                  "toName": "{{chamado.responsavel_nome}}",
+                  "toEmail": "{{chamado.responsavel_email}}",
+                  "contentType": "html",
+                  "body": "<p>Olá&nbsp;{{chamado.responsavel_nome}}, o chamado recebeu uma nova interação!</p><p>Data:&nbsp;{{chamado.updated_at.formatDate('dd/MM/yyyy - hh:mm', false)}}</p><p>Cliente: {{chamado.cliente_nome}}</p><p>Chamado:&nbsp;{{chamado.tittle}}</p><p><br></p><p><a href=\"https://{{$_SESSION.HTTPS_HOST}}\">Clique aqui para visualizar</a></p>"
+                },
+                "collapsed": true
+              },
+              {
+                "name": "insert_notification_responsavel",
+                "module": "dbupdater",
+                "action": "insert",
+                "options": {
+                  "connection": "db",
+                  "sql": {
+                    "type": "insert",
+                    "values": [
+                      {
+                        "table": "notifications",
+                        "column": "created_at",
+                        "type": "datetime",
+                        "value": "{{NOW}}"
+                      },
+                      {
+                        "table": "notifications",
+                        "column": "title",
+                        "type": "text",
+                        "value": "{{'Você teve uma nova interação no chamado Nº '+chamado.id}}"
+                      },
+                      {
+                        "table": "notifications",
+                        "column": "icon",
+                        "type": "text",
+                        "value": "fa fa-envelope"
+                      },
+                      {
+                        "table": "notifications",
+                        "column": "url",
+                        "type": "text",
+                        "value": "{{'/followups'+chamado.token}}"
+                      },
+                      {
+                        "table": "notifications",
+                        "column": "status",
+                        "type": "text",
+                        "value": "2"
+                      },
+                      {
+                        "table": "notifications",
+                        "column": "user_id",
+                        "type": "number",
+                        "value": "{{chamado.responsible_id}}"
+                      },
+                      {
+                        "table": "notifications",
+                        "column": "ticket_id",
+                        "type": "number",
+                        "value": "{{chamado.id}}"
+                      }
+                    ],
+                    "table": "notifications",
+                    "returning": "id",
+                    "query": "insert into \"notifications\" (\"created_at\", \"icon\", \"status\", \"ticket_id\", \"title\", \"url\", \"user_id\") values (?, ?, ?, ?, ?, ?, ?) returning \"id\"",
+                    "params": [
+                      {
+                        "name": ":P1",
+                        "type": "expression",
+                        "value": "{{NOW}}",
+                        "test": ""
+                      },
+                      {
+                        "name": ":P2",
+                        "type": "expression",
+                        "value": "{{'Você teve uma nova interação no chamado Nº '+chamado.id}}",
+                        "test": ""
+                      },
+                      {
+                        "name": ":P3",
+                        "type": "expression",
+                        "value": "{{'/followups'+chamado.token}}",
+                        "test": ""
+                      },
+                      {
+                        "name": ":P4",
+                        "type": "expression",
+                        "value": "{{chamado.responsible_id}}",
+                        "test": ""
+                      },
+                      {
+                        "name": ":P5",
+                        "type": "expression",
+                        "value": "{{chamado.id}}",
+                        "test": ""
+                      }
+                    ]
+                  }
+                },
+                "meta": [
+                  {
+                    "name": "identity",
+                    "type": "text"
+                  },
+                  {
+                    "name": "affected",
+                    "type": "number"
+                  }
+                ],
+                "collapsed": true
+              }
+            ]
+          }
+        },
+        "outputType": "boolean"
+      }
+    ]
+  }
+}

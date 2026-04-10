@@ -1,0 +1,61 @@
+{
+  "projectName": "projetocrm",
+  "routingHandler": "node",
+  "designFramework": "bootstrap4",
+  "projectLinksType": "site",
+  "hostingType": "docker",
+  "projectServerModel": "node",
+  "useRouting": true,
+  "styleFile": "/assets/css/mycss.css",
+  "assetsFolder": "/assets",
+  "userUploadsFolder": "/assets/uploads",
+  "webRootFolder": "/public",
+  "targets": [
+    {
+      "name": "Development",
+      "remoteURL": "http://localhost:8100",
+      "webServerPort": 8100,
+      "webServerLang": "node",
+      "targetType": "docker",
+      "webServer": "node",
+      "NodeVersion": "lts",
+      "NodeOS": "alpine",
+      "webLoggingMaxFiles": "5",
+      "webLoggingMaxFileSize": "10m",
+      "dockerTimezone": "Etc/UTC",
+      "databaseLoggingMaxFiles": "5",
+      "databaseLoggingMaxFileSize": "10m",
+      "databaseType": "postgres",
+      "postgresVersion": "16.6.x",
+      "databasePort": 9906,
+      "postgres_rootName": "db_user",
+      "postgres_rootPassword": "4FYQFzNM",
+      "postgres_databaseName": "projetocrm",
+      "NodeImageType": "slim"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "appConnect",
+      "type": "local"
+    },
+    {
+      "name": "fontawesome_5",
+      "type": "local"
+    },
+    {
+      "name": "bootstrap4",
+      "type": "custom",
+      "options": {
+        "jsIncludePath": "/bootstrap/5/js/bootstrap.bundle.min.js",
+        "cssIncludePath": "/bootstrap/5/css/bootstrap.min.css"
+      }
+    },
+    {
+      "name": "jquery_34",
+      "type": "local"
+    }
+  ],
+  "extensions": [],
+  "activeTarget": "Development"
+}

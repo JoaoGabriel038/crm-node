@@ -1,0 +1,160 @@
+{
+  "meta": {
+    "$_GET": [
+      {
+        "type": "text",
+        "name": "ticket_id"
+      },
+      {
+        "type": "text",
+        "name": "sort"
+      },
+      {
+        "type": "text",
+        "name": "dir"
+      }
+    ]
+  },
+  "exec": {
+    "steps": [
+      {
+        "name": "",
+        "module": "auth",
+        "action": "restrict",
+        "options": {
+          "provider": "auth",
+          "loginUrl": "/login"
+        }
+      },
+      {
+        "name": "query",
+        "module": "dbconnector",
+        "action": "select",
+        "options": {
+          "connection": "db",
+          "sql": {
+            "type": "SELECT",
+            "columns": [
+              {
+                "table": "followups",
+                "column": "*"
+              },
+              {
+                "table": "Autor",
+                "column": "fullname",
+                "alias": "autor_nome"
+              }
+            ],
+            "params": [
+              {
+                "operator": "equal",
+                "type": "expression",
+                "name": ":P1",
+                "value": "{{$_GET.ticket_id}}",
+                "test": ""
+              }
+            ],
+            "table": {
+              "name": "followups"
+            },
+            "primary": "id",
+            "joins": [
+              {
+                "table": "users",
+                "column": "*",
+                "alias": "Autor",
+                "type": "LEFT",
+                "clauses": {
+                  "condition": "AND",
+                  "rules": [
+                    {
+                      "table": "Autor",
+                      "column": "id",
+                      "operator": "equal",
+                      "operation": "=",
+                      "value": {
+                        "table": "followups",
+                        "column": "author_id",
+                        "type": "number"
+                      }
+                    }
+                  ]
+                },
+                "primary": "id"
+              }
+            ],
+            "wheres": {
+              "condition": "AND",
+              "rules": [
+                {
+                  "id": "followups.ticket_id",
+                  "field": "followups.ticket_id",
+                  "type": "double",
+                  "operator": "equal",
+                  "value": "{{$_GET.ticket_id}}",
+                  "data": {
+                    "table": "followups",
+                    "column": "ticket_id",
+                    "type": "number",
+                    "columnObj": {
+                      "type": "reference",
+                      "primary": false,
+                      "unique": false,
+                      "nullable": true,
+                      "references": "id",
+                      "inTable": "tickets",
+                      "referenceType": "integer",
+                      "onUpdate": "CASCADE",
+                      "onDelete": "CASCADE",
+                      "name": "ticket_id"
+                    }
+                  },
+                  "operation": "="
+                }
+              ],
+              "conditional": null,
+              "valid": true
+            },
+            "orders": [
+              {
+                "table": "followups",
+                "column": "id",
+                "direction": "DESC",
+                "recid": 1
+              }
+            ],
+            "query": "select \"followups\".*, \"Autor\".\"fullname\" as \"autor_nome\" from \"followups\" left join \"users\" as \"Autor\" on \"Autor\".\"id\" = \"followups\".\"author_id\" where \"followups\".\"ticket_id\" = ? order by \"followups\".\"id\" DESC"
+          }
+        },
+        "output": true,
+        "meta": [
+          {
+            "type": "number",
+            "name": "id"
+          },
+          {
+            "type": "datetime",
+            "name": "created_at"
+          },
+          {
+            "type": "text",
+            "name": "description"
+          },
+          {
+            "type": "number",
+            "name": "author_id"
+          },
+          {
+            "type": "number",
+            "name": "ticket_id"
+          },
+          {
+            "type": "text",
+            "name": "autor_nome"
+          }
+        ],
+        "outputType": "array"
+      }
+    ]
+  }
+}

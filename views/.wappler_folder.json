@@ -1,0 +1,38 @@
+{
+  "index.ejs": {
+    "layoutPage": "main",
+    "description": ""
+  },
+  "usuarios.ejs": {
+    "layoutPage": "main",
+    "description": ""
+  },
+  "perfil.ejs": {
+    "layoutPage": "main",
+    "description": ""
+  },
+  "_template_busca.ejs": {
+    "layoutPage": "main",
+    "description": ""
+  },
+  "login.ejs": {
+    "layoutPage": "main",
+    "description": ""
+  },
+  "forgot_password.ejs": {
+    "layoutPage": "main",
+    "description": ""
+  },
+  "_template.ejs": {
+    "layoutPage": "main",
+    "description": ""
+  },
+  "dashboard.ejs": {
+    "layoutPage": "main",
+    "description": ""
+  },
+  "listar.ejs": {
+    "layoutPage": "main",
+    "description": "lista usuario"
+  }
+}

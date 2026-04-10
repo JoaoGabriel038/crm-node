@@ -1,0 +1,296 @@
+{
+  "meta": {
+    "$_GET": [
+      {
+        "type": "text",
+        "name": "token"
+      }
+    ]
+  },
+  "exec": {
+    "steps": [
+      {
+        "name": "",
+        "module": "auth",
+        "action": "restrict",
+        "options": {
+          "provider": "auth",
+          "loginUrl": "/login"
+        }
+      },
+      {
+        "name": "query",
+        "module": "dbconnector",
+        "action": "single",
+        "options": {
+          "connection": "db",
+          "sql": {
+            "type": "SELECT",
+            "columns": [
+              {
+                "table": "tickets",
+                "column": "*"
+              },
+              {
+                "table": "Departamento",
+                "column": "name",
+                "alias": "departamento_nome"
+              },
+              {
+                "table": "Cliente",
+                "column": "fullname",
+                "alias": "cliente_nome"
+              },
+              {
+                "table": "Produto",
+                "column": "name",
+                "alias": "produto_nome"
+              },
+              {
+                "table": "Responsavel",
+                "column": "fullname",
+                "alias": "responsavel_nome"
+              },
+              {
+                "table": "Status",
+                "column": "name",
+                "alias": "status_nome"
+              }
+            ],
+            "params": [
+              {
+                "operator": "equal",
+                "type": "expression",
+                "name": ":P1",
+                "value": "{{$_GET.token}}",
+                "test": ""
+              }
+            ],
+            "table": {
+              "name": "tickets"
+            },
+            "primary": "id",
+            "joins": [
+              {
+                "table": "department_tickets",
+                "column": "*",
+                "alias": "Departamento",
+                "type": "LEFT",
+                "clauses": {
+                  "condition": "AND",
+                  "rules": [
+                    {
+                      "table": "Departamento",
+                      "column": "id",
+                      "operator": "equal",
+                      "operation": "=",
+                      "value": {
+                        "table": "tickets",
+                        "column": "department_id",
+                        "type": "number"
+                      }
+                    }
+                  ]
+                },
+                "primary": "id"
+              },
+              {
+                "table": "users",
+                "column": "*",
+                "alias": "Cliente",
+                "type": "LEFT",
+                "clauses": {
+                  "condition": "AND",
+                  "rules": [
+                    {
+                      "table": "Cliente",
+                      "column": "id",
+                      "operator": "equal",
+                      "operation": "=",
+                      "value": {
+                        "table": "tickets",
+                        "column": "client_id",
+                        "type": "number"
+                      }
+                    }
+                  ]
+                },
+                "primary": "id"
+              },
+              {
+                "table": "products",
+                "column": "*",
+                "alias": "Produto",
+                "type": "LEFT",
+                "clauses": {
+                  "condition": "AND",
+                  "rules": [
+                    {
+                      "table": "Produto",
+                      "column": "id",
+                      "operator": "equal",
+                      "operation": "=",
+                      "value": {
+                        "table": "tickets",
+                        "column": "product_id",
+                        "type": "number"
+                      }
+                    }
+                  ]
+                },
+                "primary": "id"
+              },
+              {
+                "table": "users",
+                "column": "*",
+                "alias": "Responsavel",
+                "type": "LEFT",
+                "clauses": {
+                  "condition": "AND",
+                  "rules": [
+                    {
+                      "table": "Responsavel",
+                      "column": "id",
+                      "operator": "equal",
+                      "operation": "=",
+                      "value": {
+                        "table": "tickets",
+                        "column": "responsible_id",
+                        "type": "number"
+                      }
+                    }
+                  ]
+                },
+                "primary": "id"
+              },
+              {
+                "table": "status_tickets",
+                "column": "*",
+                "alias": "Status",
+                "type": "LEFT",
+                "clauses": {
+                  "condition": "AND",
+                  "rules": [
+                    {
+                      "table": "Status",
+                      "column": "id",
+                      "operator": "equal",
+                      "operation": "=",
+                      "value": {
+                        "table": "tickets",
+                        "column": "status",
+                        "type": "number"
+                      }
+                    }
+                  ]
+                },
+                "primary": "id"
+              }
+            ],
+            "wheres": {
+              "condition": "AND",
+              "rules": [
+                {
+                  "id": "tickets.token",
+                  "field": "tickets.token",
+                  "type": "string",
+                  "operator": "equal",
+                  "value": "{{$_GET.token}}",
+                  "data": {
+                    "table": "tickets",
+                    "column": "token",
+                    "type": "text",
+                    "columnObj": {
+                      "type": "string",
+                      "maxLength": 255,
+                      "primary": false,
+                      "unique": false,
+                      "nullable": true,
+                      "name": "token"
+                    }
+                  },
+                  "operation": "="
+                }
+              ],
+              "conditional": null,
+              "valid": true
+            },
+            "query": "select \"tickets\".*, \"Departamento\".\"name\" as \"departamento_nome\", \"Cliente\".\"fullname\" as \"cliente_nome\", \"Produto\".\"name\" as \"produto_nome\", \"Responsavel\".\"fullname\" as \"responsavel_nome\", \"Status\".\"name\" as \"status_nome\" from \"tickets\" left join \"department_tickets\" as \"Departamento\" on \"Departamento\".\"id\" = \"tickets\".\"department_id\" left join \"users\" as \"Cliente\" on \"Cliente\".\"id\" = \"tickets\".\"client_id\" left join \"products\" as \"Produto\" on \"Produto\".\"id\" = \"tickets\".\"product_id\" left join \"users\" as \"Responsavel\" on \"Responsavel\".\"id\" = \"tickets\".\"responsible_id\" left join \"status_tickets\" as \"Status\" on \"Status\".\"id\" = \"tickets\".\"status\" where \"tickets\".\"token\" = ?"
+          }
+        },
+        "output": true,
+        "meta": [
+          {
+            "type": "number",
+            "name": "id"
+          },
+          {
+            "type": "datetime",
+            "name": "created_at"
+          },
+          {
+            "type": "datetime",
+            "name": "updated_at"
+          },
+          {
+            "type": "text",
+            "name": "tittle"
+          },
+          {
+            "type": "text",
+            "name": "description"
+          },
+          {
+            "type": "number",
+            "name": "send_email"
+          },
+          {
+            "type": "number",
+            "name": "status"
+          },
+          {
+            "type": "number",
+            "name": "product_id"
+          },
+          {
+            "type": "number",
+            "name": "responsible_id"
+          },
+          {
+            "type": "number",
+            "name": "client_id"
+          },
+          {
+            "type": "number",
+            "name": "department_id"
+          },
+          {
+            "type": "text",
+            "name": "token"
+          },
+          {
+            "type": "text",
+            "name": "departamento_nome"
+          },
+          {
+            "type": "text",
+            "name": "cliente_nome"
+          },
+          {
+            "type": "text",
+            "name": "produto_nome"
+          },
+          {
+            "type": "text",
+            "name": "responsavel_nome"
+          },
+          {
+            "type": "text",
+            "name": "status_nome"
+          }
+        ],
+        "outputType": "object"
+      }
+    ]
+  }
+}

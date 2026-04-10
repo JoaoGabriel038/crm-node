@@ -1,0 +1,129 @@
+{
+  "meta": {
+    "$_GET": [
+      {
+        "type": "text",
+        "name": "ticket_id"
+      },
+      {
+        "type": "text",
+        "name": "sort"
+      },
+      {
+        "type": "text",
+        "name": "dir"
+      }
+    ]
+  },
+  "exec": {
+    "steps": [
+      {
+        "name": "",
+        "module": "auth",
+        "action": "restrict",
+        "options": {
+          "provider": "auth",
+          "loginUrl": "/login"
+        }
+      },
+      {
+        "name": "query",
+        "module": "dbconnector",
+        "action": "select",
+        "options": {
+          "connection": "db",
+          "sql": {
+            "type": "SELECT",
+            "columns": [],
+            "params": [
+              {
+                "operator": "equal",
+                "type": "expression",
+                "name": ":P1",
+                "value": "{{$_GET.ticket_id}}",
+                "test": ""
+              }
+            ],
+            "table": {
+              "name": "files"
+            },
+            "primary": "id",
+            "joins": [],
+            "wheres": {
+              "condition": "AND",
+              "rules": [
+                {
+                  "id": "files.ticket_id",
+                  "field": "files.ticket_id",
+                  "type": "double",
+                  "operator": "equal",
+                  "value": "{{$_GET.ticket_id}}",
+                  "data": {
+                    "table": "files",
+                    "column": "ticket_id",
+                    "type": "number",
+                    "columnObj": {
+                      "type": "reference",
+                      "primary": false,
+                      "unique": false,
+                      "nullable": true,
+                      "references": "id",
+                      "inTable": "tickets",
+                      "referenceType": "integer",
+                      "onUpdate": "CASCADE",
+                      "onDelete": "CASCADE",
+                      "name": "ticket_id"
+                    }
+                  },
+                  "operation": "="
+                }
+              ],
+              "conditional": null,
+              "valid": true
+            },
+            "query": "select * from \"files\" where \"files\".\"ticket_id\" = ? order by \"id\" DESC",
+            "orders": [
+              {
+                "table": "files",
+                "column": "id",
+                "direction": "DESC"
+              }
+            ]
+          }
+        },
+        "output": true,
+        "meta": [
+          {
+            "type": "number",
+            "name": "id"
+          },
+          {
+            "type": "text",
+            "name": "file_name"
+          },
+          {
+            "type": "text",
+            "name": "file_url"
+          },
+          {
+            "type": "text",
+            "name": "file_type"
+          },
+          {
+            "type": "datetime",
+            "name": "created_at"
+          },
+          {
+            "type": "number",
+            "name": "ticket_id"
+          },
+          {
+            "type": "number",
+            "name": "author_id"
+          }
+        ],
+        "outputType": "array"
+      }
+    ]
+  }
+}

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <script src="/dmxAppConnect/dmxAppConnect.js"></script>
+  <meta name="ac:route" content="/perfil/:token?">
+  <!-- Twitter meta-->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:site" content="@pratikborsadiya">
+  <meta property="twitter:creator" content="@pratikborsadiya">
+  <!-- Open Graph Meta-->
+  <meta property="og:type" content="website">
+  <title>Meu Perfil</title>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Main CSS-->
+  <!-- Font-icon css-->
+  <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous" />
+  <script src="/js/jquery-3.5.1.slim.min.js"></script>
+  <link rel="stylesheet" href="/fontawesome6/css/all.min.css" />
+  <script src="/dmxAppConnect/dmxBootstrap4Navigation/dmxBootstrap4Navigation.js" defer></script>
+  <link rel="stylesheet" href="/assets/css/main.css" />
+  <link rel="stylesheet" href="/bootstrap/5/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="/dmxAppConnect/dmxValidator/dmxValidator.css" />
+  <script src="/dmxAppConnect/dmxValidator/dmxValidator.js" defer></script>
+  <script src="/dmxAppConnect/dmxBrowser/dmxBrowser.js" defer></script>
+  <link rel="stylesheet" href="/dmxAppConnect/dmxNotifications/dmxNotifications.css" />
+  <script src="/dmxAppConnect/dmxNotifications/dmxNotifications.js" defer></script>
+</head>
+
+<body class="app sidebar-mini" is="dmx-app" id="perfi">
+  <dmx-serverconnect id="sc_usuario_logado" url="/api/users/user_session"></dmx-serverconnect>
+
+
+
+
+
+  <dmx-serverconnect id="sc_get_user" url="/api/users/get_user_update" dmx-param:token="query.token"></dmx-serverconnect><dmx-serverconnect id="sc_permissions" url="/api/selects/permission"></dmx-serverconnect><dmx-serverconnect id="sc_listar_tipos_user" url="/api/selects/type_users"></dmx-serverconnect>
+
+  <!-- Navbar-->
+  <dmx-serverconnect id="sc_department_list" url="/api/selects/department_list"></dmx-serverconnect><dmx-serverconnect id="sc_api_viacep" noload="true" url="/api/integrations/viacep" dmx-param:cep=""></dmx-serverconnect>
+  <div is="dmx-browser" id="browser1"></div><dmx-notifications id="notifies1"></dmx-notifications><%- await include('/partials/header', Object.assign({}, locals)) %>
+  <!-- Sidebar menu-->
+  <div class="app-sidebar__overlay" data-toggle="sidebar"></div>
+  <%- await include('/partials/sidebar_left', Object.assign({}, locals)) %>
+  <main class="app-content">
+    <div class="app-title align-self-center">
+      <div>
+        <h1 class="mt-2 mb-2"><i class="fa fa-user"></i> Meu Perfil</h1>
+      </div>
+      <ul class="app-breadcrumb breadcrumb">
+        <li class="breadcrumb-item"></li>
+      </ul>
+    </div>
+
+    <div class="tile">
+      <div class="row">
+        <div class="col-md-12">
+          <form is="dmx-serverconnect-form" id="serverconnectform1" method="post" action="/api/users/update_user" dmx-generator="bootstrap4" dmx-form-type="vertical" dmx-populate="sc_get_user.data.query" dmx-on:success="run([{condition:{outputType:'boolean',if:`sc_get_user.data.query.id`,then:{steps:{run:{name:'sucesso',outputType:'text',action:`notifies1.success(\'Editado com sucesso\')`}}},else:{steps:{run:{outputType:'text',action:`notifies1.success(\'Criado com sucesso\')`}}}}},{wait:{disabled:true,delay:1500}},{run:{outputType:'text',disabled:true,action:`browser1.goto(\'/dashboard\')`}}])" dmx-on:error="notifies1.danger('Erro')">
+            <div class="row">
+              <div class="col-12 col-lg-6 align-self-xl-center">
+                <div class="form-group">
+                  <label for="inp_avatar">Avatar</label>
+                  <input type="file" class="form-control-file" id="inp_avatar" name="avatar" dmx-bind:value="sc_get_user.data.query.avatar" aria-describedby="inp_avatar_help">
+                </div>
+              </div>
+              <div class="col-12 col-lg-6 align-self-xl-center text-xl-center text-center">
+                <img dmx-bind:src="sc_get_user.data.user_avatar" height="180">
+              </div>
+              <div class="col-12 col-lg-6">
+                <div class="form-group">
+                  <label for="inp_fullname">Nome Completo</label>
+                  <input type="text" class="form-control" id="inp_fullname" name="fullname" dmx-bind:value="sc_get_user.data.query.fullname" aria-describedby="inp_fullname_help" required="">
+                </div>
+              </div>
+              <div class="col-12 col-lg-6">
+                <div class="form-group">
+                  <label for="inp_email">Email</label>
+                  <input type="text" class="form-control" id="inp_email" name="email" dmx-bind:value="sc_get_user.data.query.email" aria-describedby="inp_email_help" required="">
+                </div>
+              </div>
+              <div class="col-12 col-lg-6 col-xl-4">
+                <div class="form-group">
+                  <label for="inp_password">Senha</label>
+                  <input type="password" class="form-control" id="inp_password" aria-describedby="inp_password_help">
+                </div>
+              </div>
+              <div class="col-12 col-lg-6 col-xl-4">
+                <div class="form-group">
+                  <label for="inp_password1">Confirme a senha</label>
+                  <input type="password" class="form-control" id="inp_password1" name="password" aria-describedby="inp_password_help" required="" dmx-bind:required="inp_password.value">
+                </div>
+              </div>
+              <div class="col-12 col-lg-6 col-xl-4">
+                <div class="form-group">
+                  <label for="inp_cellphone">Telefone Celular</label>
+                  <input type="text" class="form-control" id="inp_cellphone" name="cellphone" dmx-bind:value="sc_get_user.data.query.cellphone" aria-describedby="inp_cellphone_help" required="">
+                </div>
+              </div>
+              <div class="col-12 col-lg-6">
+                <div class="form-group">
+                  <label for="inp_cpf">CPF</label>
+                  <input type="text" class="form-control cpf" id="inp_cpf" name="cpf" dmx-bind:value="sc_get_user.data.query.cpf" aria-describedby="inp_cpf_help" required="" dmx-on:change="sc_api_viacep.load({})">
+                </div>
+              </div>
+              <div class="col-12 col-lg-6">
+                <div class="form-group">
+                  <label for="inp_cnpj">CNPJ</label>
+                  <input type="text" class="form-control" id="inp_cnpj" name="cnpj" dmx-bind:value="sc_get_user.data.query.cnpj" aria-describedby="inp_cnpj_help">
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-6">
+                <div class="form-group">
+                  <label for="inp_zipcode">CEP</label>
+                  <input type="text" class="form-control cep" id="inp_zipcode" name="zipcode" dmx-bind:value="sc_get_user.data.query.zipcode" aria-describedby="inp_zipcode_help" required="" dmx-on:change="sc_api_viacep.load({cep: value})">
+                </div>
+              </div>
+              <div class="col-12 col-xl-6 col-lg-6">
+                <div class="form-group">
+                  <label for="inp_address">Endereço</label>
+                  <input type="text" class="form-control" id="inp_address" name="address" dmx-bind:value="sc_api_viacep.data.api.data.logradouro ? sc_api_viacep.data.api.data.logradouro : sc_get_user.data.query.address" aria-describedby="inp_address_help" required="">
+                </div>
+              </div>
+              <div class="col-12 col-lg-6">
+                <div class="form-group">
+                  <label for="inp_neightborhood">Bairro</label>
+                  <input type="text" class="form-control" id="inp_neightborhood" name="neightborhood" dmx-bind:value="sc_api_viacep.data.api.data.bairro?sc_api_viacep.data.api.data.bairro:sc_get_user.data.query.neightborhood" aria-describedby="inp_neightborhood_help" required="">
+                </div>
+              </div>
+              <div class="colacol-12 col-lg-6">
+                <div class="form-group">
+                  <label for="inp_city">Cidade</label>
+                  <input type="text" class="form-control" id="inp_city" name="city" dmx-bind:value="sc_api_viacep.data.api.data.uf?sc_api_viacep.data.api.data.uf:sc_get_user.data.query.city" aria-describedby="inp_city_help" required="">
+                </div>
+              </div>
+              <div class="col-12 col-lg-6 col-xl-2">
+                <div class="form-group">
+                  <label for="inp_uf">UF</label>
+                  <input type="text" class="form-control" id="inp_uf" name="uf" dmx-bind:value="sc_api_viacep.data.api.data.estado?sc_api_viacep.data.api.data.estado:sc_get_user.data.query.uf" aria-describedby="inp_uf_help" required="">
+                </div>
+              </div>
+              <div class="col-12 col-lg-6 col-xl-4">
+                <div class="form-group">
+                  <label for="inp_company">Company</label>
+                  <input type="text" class="form-control" id="inp_company" name="company" dmx-bind:value="sc_get_user.data.query.company" aria-describedby="inp_company_help" required="">
+                </div>
+              </div>
+              <div class="col-12 col-lg-6">
+                <div class="form-group">
+                  <label for="inp_phone">Telefone</label>
+                  <input type="text" class="form-control sp_celphones" id="inp_phone" name="phone" dmx-bind:value="sc_get_user.data.query.phone" aria-describedby="inp_phone_help" placeholder="Enter Phone">
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-4">
+                <div class="form-group" dmx-show="sc_usuario_logado.data.user.permission_level==11">
+                  <label for="inp_permission_level">Status</label>
+                  <select id="inp_type_user_id" class="form-control" name="status" dmx-bind:options="sc_listar_tipos_user.data.query" optiontext="name" optionvalue="id" dmx-bind:value="sc_listar_tipos_user.data.query.id">
+                  </select>
+                </div>
+              </div>
+              <div class="col-12 col-lg-4">
+                <div class="form-group" dmx-show="sc_usuario_logado.data.user.permission_level==11">
+                  <label for="inp_permission_level">Permissão</label>
+                  <select id="inp_permission_level" class="form-control" name="permission_level" dmx-bind:options="sc_permissions.data.custom" optiontext="name" optionvalue="id" dmx-bind:value="sc_get_user.data.query.permission_level">
+                  </select>
+                </div>
+              </div>
+              <div class="col-12 col-lg-4">
+                <div class="form-group" dmx-show="sc_usuario_logado.data.user.permission_level==11">
+                  <label for="inp_department">Departamento</label>
+                  <select id="inp_department" class="form-control" name="department_id" dmx-bind:options="sc_department_list.data.query" optiontext="name" optionvalue="id" dmx-bind:value="sc_get_user.data.query.department_id">
+                    <option value="">Selecionar</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-12 col-lg-3">
+                <div class="form-group" dmx-show="sc_usuario_logado.data.user.permission_level==11">
+                  <label for="inp_created_at">Criado Em</label>
+                  <input type="date" class="form-control" id="inp_created_at" name="created_at" dmx-bind:value="sc_get_user.data.query.created_at" aria-describedby="inp_created_at_help">
+                </div>
+              </div>
+              <div class="col-12 col-lg-3">
+                <div class="form-group" dmx-show="sc_usuario_logado.data.user.permission_level==11">
+                  <label for="inp_uptaded_at">Atualizado Em</label>
+                  <input type="date" class="form-control" id="inp_uptaded_at" name="uptaded_at" dmx-bind:value="sc_get_user.data.query.uptaded_at" aria-describedby="inp_uptaded_at_help">
+                </div>
+              </div>
+              <div class="col-12 text-xl-center align-self-xl-center col-xl-12 mt-xl-2 text-center align-self-center col-lg-6 col-xxl-6" style="">
+
+                <div class="form-group mt-lg-2">
+                  <button type="submit" class="btn btn-primary mt-md-2 mt-2" dmx-bind:value="sc_get_user.data.query.Save" dmx-bind:disabled="state.executing">Save</button>
+                </div>
+                <div class="progress text-xl-center" dmx-show="uploadProgress.percent">
+                  <div class="progress-bar bg-success" role="progressbar" dmx-bind:style="width: {{uploadProgress.percent}}%" dmx-bind:aria-valuenow="{{uploadProgress.percent}}" aria-valuemin="0" aria-valuemax="100"></div>
+                  {{uploadProgress.percent}}%
+                </div>
+              </div>
+            </div><input type="hidden" name="id" id="inp_id" dmx-bind:value="sc_usuario_logado.data.user.id">
+
+
+
+
+
+
+
+
+
+
+
+
+            <input type="hidden" name="token" id="inp_token" dmx-bind:value="sc_get_user.data.query.token">
+
+
+
+
+
+
+
+
+          </form>
+
+
+        </div>
+      </div>
+    </div>
+  </main>
+  <!-- Essential javascripts for application to work-->
+  <script src="/assets/js/main.js"></script>
+  <script src="/assets/js/mask/jquery.mask.js"></script>
+  <script src="/assets/js/mask/mask.js"></script>
+  <!-- Page specific javascripts-->
+  <!-- Google analytics script-->
+  <script type="text/javascript">
+    if(document.location.hostname == 'pratikborsadiya.in') {
+      	(function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+      	(i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+      	m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+      	})(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+      	ga('create', 'UA-72504830-1', 'auto');
+      	ga('send', 'pageview');
+      }
+  </script>
+  <script src="/bootstrap/5/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
